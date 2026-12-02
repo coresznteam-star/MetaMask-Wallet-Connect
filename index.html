@@ -7,7 +7,185 @@
   <link rel="preconnect" href="https://googleapis.com">
   <link rel="preconnect" href="https://gstatic.com" crossorigin>
   <link href="https://googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css" />
+  <style>
+    :root {
+      --bg-dark: #06080f;
+      --card-bg: rgba(17, 24, 39, 0.72);
+      --border-subtle: rgba(255, 255, 255, 0.1);
+      --core-orange: #f97316;
+      --core-amber: #fbbf24;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Plus Jakarta Sans', sans-serif; }
+
+    body {
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    .bg-grid {
+      position: fixed; inset: 0;
+      background-image: 
+        linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+      background-size: 48px 48px;
+      mask-image: radial-gradient(circle at 50% 25%, black 35%, transparent 80%);
+      -webkit-mask-image: radial-gradient(circle at 50% 25%, black 35%, transparent 80%);
+      z-index: -2; pointer-events: none;
+    }
+
+    .glow-orb {
+      position: fixed; width: 520px; height: 520px; border-radius: 50%;
+      filter: blur(130px); z-index: -1; pointer-events: none; opacity: 0.42;
+    }
+    .glow-1 { top: -180px; left: 50%; transform: translateX(-50%); background: radial-gradient(circle, #f97316, #ea580c); }
+    .glow-2 { bottom: -150px; right: -100px; width: 380px; height: 380px; background: radial-gradient(circle, #3b82f6, #1d4ed8); opacity: 0.25; }
+
+    nav {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 16px 6%; border-bottom: 1px solid var(--border-subtle);
+      background: rgba(6, 8, 15, 0.8); backdrop-filter: blur(16px);
+      position: sticky; top: 0; z-index: 50;
+    }
+
+    .brand { display: flex; align-items: center; gap: 10px; font-size: 1.2rem; font-weight: 800; }
+    .brand-icon {
+      width: 32px; height: 32px; border-radius: 10px;
+      background: linear-gradient(135deg, var(--core-orange), var(--core-amber));
+      display: grid; place-items: center; color: #090d16; font-weight: 800;
+      box-shadow: 0 0 20px rgba(249, 115, 22, 0.45);
+    }
+    .brand span { background: linear-gradient(to right, #fff, #cbd5e1); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+
+    .nav-actions { display: flex; align-items: center; gap: 10px; }
+    .network-pill {
+      display: flex; align-items: center; gap: 8px;
+      background: rgba(249, 115, 22, 0.12); border: 1px solid rgba(249, 115, 22, 0.3);
+      padding: 7px 13px; border-radius: 99px; font-size: 0.78rem; font-weight: 600; color: #fdba74;
+    }
+    .pulse-dot { width: 8px; height: 8px; border-radius: 50%; background: #22c55e; box-shadow: 0 0 8px #22c55e; }
+
+    .btn-wallet {
+      background: linear-gradient(135deg, #f97316, #ea580c);
+      color: #fff; border: 1px solid rgba(255, 255, 255, 0.15);
+      padding: 10px 18px; border-radius: 12px; font-weight: 700; font-size: 0.88rem;
+      cursor: pointer; transition: 0.25s; box-shadow: 0 8px 20px -4px rgba(249, 115, 22, 0.5);
+    }
+    .btn-wallet:hover { transform: translateY(-2px); filter: brightness(1.08); }
+    .btn-wallet.connected { background: rgba(30, 41, 59, 0.9); border-color: rgba(249, 115, 22, 0.45); color: #fdba74; box-shadow: none; }
+
+    .hero {
+      flex: 1; display: flex; flex-direction: column; align-items: center;
+      padding: 48px 20px 70px; max-width: 1100px; margin: 0 auto; width: 100%;
+    }
+
+    .badge {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.12);
+      padding: 7px 15px; border-radius: 99px; font-size: 0.8rem; font-weight: 600;
+      color: #e2e8f0; margin-bottom: 22px;
+    }
+    .badge span { color: var(--core-orange); font-weight: 700; }
+
+    h1 {
+      font-size: clamp(2.1rem, 5vw, 3.5rem); font-weight: 800; text-align: center;
+      line-height: 1.15; max-width: 780px; margin-bottom: 16px; letter-spacing: -0.02em;
+    }
+    .text-gradient {
+      background: linear-gradient(135deg, #ffffff 25%, #fdba74 65%, #f97316 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+
+    p.subtitle {
+      color: var(--text-muted); text-align: center; max-width: 560px;
+      font-size: 1rem; line-height: 1.65; margin-bottom: 36px;
+    }
+
+    .wallet-card {
+      background: var(--card-bg); border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 24px; padding: 24px; width: 100%; max-width: 450px;
+      backdrop-filter: blur(20px); box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.7);
+      position: relative; overflow: hidden;
+    }
+    .wallet-card::before {
+      content: ""; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+      background: linear-gradient(90deg, transparent, var(--core-orange), var(--core-amber), transparent);
+    }
+
+    .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; }
+    .card-title { font-size: 1rem; font-weight: 700; color: #f1f5f9; }
+    .chain-tag {
+      font-size: 0.75rem; font-weight: 600; padding: 4px 10px; border-radius: 8px;
+      background: rgba(249, 115, 22, 0.15); color: #fb923c; border: 1px solid rgba(249, 115, 22, 0.3);
+    }
+
+    .balance-panel {
+      background: linear-gradient(145deg, rgba(15, 23, 42, 0.92), rgba(30, 41, 59, 0.55));
+      border: 1px solid rgba(249, 115, 22, 0.3); border-radius: 18px;
+      padding: 18px; margin-bottom: 16px; text-align: left; display: none;
+    }
+    .balance-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+    .balance-label { font-size: 0.76rem; color: var(--text-muted); font-weight: 600; text-transform: uppercase; }
+    .btn-refresh {
+      background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.12);
+      color: #e2e8f0; font-size: 0.74rem; padding: 4px 10px; border-radius: 8px; cursor: pointer;
+    }
+    .balance-value { font-size: 1.9rem; font-weight: 800; color: #fff; display: flex; align-items: baseline; gap: 8px; }
+    .balance-symbol { font-size: 1rem; font-weight: 700; color: var(--core-orange); }
+
+    .status-box {
+      background: rgba(9, 13, 22, 0.8); border: 1px solid var(--border-subtle);
+      padding: 14px; border-radius: 14px; font-size: 0.85rem; color: var(--text-muted);
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 16px;
+    }
+    .address-mono { font-family: 'JetBrains Mono', monospace; color: #e2e8f0; font-size: 0.8rem; word-break: break-all; }
+    .btn-copy {
+      background: rgba(249, 115, 22, 0.18); border: 1px solid rgba(249, 115, 22, 0.35);
+      color: #fdba74; padding: 6px 10px; border-radius: 8px; font-size: 0.75rem; font-weight: 600;
+      cursor: pointer; white-space: nowrap; display: none;
+    }
+
+    .main-cta { width: 100%; padding: 15px; font-size: 0.96rem; border-radius: 14px; }
+    .explorer-link { display: none; margin-top: 14px; font-size: 0.82rem; color: var(--text-muted); text-decoration: none; text-align: center; }
+    .explorer-link:hover { color: var(--core-orange); }
+
+    .stats-bar {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px;
+      width: 100%; max-width: 780px; margin-top: 42px; padding: 20px;
+      background: rgba(255, 255, 255, 0.03); border: 1px solid var(--border-subtle); border-radius: 20px;
+    }
+    .stat-item { text-align: center; }
+    .stat-item:not(:last-child) { border-right: 1px solid var(--border-subtle); }
+    .stat-num { font-size: 1.25rem; font-weight: 800; color: #f8fafc; }
+    .stat-desc { font-size: 0.8rem; color: var(--text-muted); margin-top: 4px; }
+
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; width: 100%; margin-top: 42px; }
+    .feature-card {
+      background: rgba(17, 24, 39, 0.55); border: 1px solid var(--border-subtle);
+      padding: 24px; border-radius: 20px; text-align: left;
+    }
+    .feature-icon {
+      width: 42px; height: 42px; border-radius: 12px; background: rgba(249, 115, 22, 0.15);
+      border: 1px solid rgba(249, 115, 22, 0.3); display: grid; place-items: center; font-size: 1.2rem; margin-bottom: 14px;
+    }
+    .feature-card h3 { color: #f1f5f9; margin-bottom: 8px; font-size: 1.05rem; font-weight: 700; }
+    .feature-card p { color: var(--text-muted); font-size: 0.88rem; line-height: 1.6; }
+
+    footer { text-align: center; padding: 24px; border-top: 1px solid var(--border-subtle); color: #64748b; font-size: 0.8rem; }
+
+    @media (max-width: 640px) {
+      .network-pill { display: none; }
+      .stats-bar { grid-template-columns: 1fr; gap: 14px; }
+      .stat-item:not(:last-child) { border-right: none; border-bottom: 1px solid var(--border-subtle); padding-bottom: 14px; }
+    }
+  </style>
 </head>
 <body>
 
@@ -30,14 +208,9 @@
   </nav>
 
   <section class="hero">
-    <div class="badge">
-      <span>● LIVE</span> Powered by Core DAO Blockchain
-    </div>
-
+    <div class="badge"><span>● LIVE</span> Powered by Core DAO Blockchain</div>
     <h1>Gerbang Utama Menuju <span class="text-gradient">Ekosistem CoreSZN</span></h1>
-    <p class="subtitle">
-      Hubungkan dompet Web3 Anda ke jaringan Core Blockchain untuk memantau saldo aset secara real-time, akses staking, dan utilitas komunitas terdesentralisasi.
-    </p>
+    <p class="subtitle">Hubungkan dompet Web3 Anda ke jaringan Core Blockchain untuk memantau saldo aset secara real-time, akses staking, dan utilitas komunitas terdesentralisasi.</p>
 
     <div class="wallet-card">
       <div class="card-header">
@@ -48,7 +221,7 @@
       <div class="balance-panel" id="balanceBox">
         <div class="balance-header">
           <span class="balance-label">Total Saldo Tersedia</span>
-          <button class="btn-refresh" id="refreshBtn" title="Perbarui Saldo">↻ Refresh</button>
+          <button class="btn-refresh" id="refreshBtn">↻ Refresh</button>
         </div>
         <div class="balance-value">
           <span id="walletBalance">0.0000</span>
@@ -62,25 +235,13 @@
       </div>
 
       <button class="btn-wallet main-cta" id="mainConnectBtn">Hubungkan Dompet Core DAO</button>
-
-      <a href="#" target="_blank" rel="noopener noreferrer" class="explorer-link" id="explorerLink">
-        Lihat riwayat transaksi di Core Scan ↗
-      </a>
+      <a href="#" target="_blank" rel="noopener noreferrer" class="explorer-link" id="explorerLink">Lihat riwayat transaksi di Core Scan ↗</a>
     </div>
 
     <div class="stats-bar">
-      <div class="stat-item">
-        <div class="stat-num">Satoshi Plus</div>
-        <div class="stat-desc">Konsensus Keamanan</div>
-      </div>
-      <div class="stat-item">
-        <div class="stat-num">&lt; $0.01</div>
-        <div class="stat-desc">Rata-rata Biaya Gas</div>
-      </div>
-      <div class="stat-item">
-        <div class="stat-num">EVM Native</div>
-        <div class="stat-desc">Kompatibel Penuh</div>
-      </div>
+      <div class="stat-item"><div class="stat-num">Satoshi Plus</div><div class="stat-desc">Konsensus Keamanan</div></div>
+      <div class="stat-item"><div class="stat-num">&lt; $0.01</div><div class="stat-desc">Rata-rata Biaya Gas</div></div>
+      <div class="stat-item"><div class="stat-num">EVM Native</div><div class="stat-desc">Kompatibel Penuh</div></div>
     </div>
 
     <div class="grid">
@@ -102,494 +263,121 @@
     </div>
   </section>
 
-  <footer>
-    &copy; 2026 CoreSZN Web3 Portal • Built on Core Blockchain Mainnet
-  </footer>
+  <footer>&copy; 2026 CoreSZN Web3 Portal • Built on Core Blockchain Mainnet</footer>
 
-  <script src="app.js"></script>
-</body>
-</html>
-:root {
-  --bg-dark: #06080f;
-  --card-bg: rgba(17, 24, 39, 0.65);
-  --border-subtle: rgba(255, 255, 255, 0.08);
-  --core-orange: #f97316;
-  --core-amber: #fbbf24;
-  --text-main: #f8fafc;
-  --text-muted: #94a3b8;
-}
+  <script>
+    const navBtn = document.getElementById("navConnectBtn");
+    const mainBtn = document.getElementById("mainConnectBtn");
+    const statusBox = document.getElementById("walletStatus");
+    const balanceBox = document.getElementById("balanceBox");
+    const balanceText = document.getElementById("walletBalance");
+    const copyBtn = document.getElementById("copyBtn");
+    const refreshBtn = document.getElementById("refreshBtn");
+    const explorerLink = document.getElementById("explorerLink");
 
-* {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
-  font-family: 'Plus Jakarta Sans', sans-serif;
-}
+    let currentAddress = null;
+    const CORE_CHAIN_ID = "0x45c";
+    const CORE_NETWORK_PARAMS = {
+      chainId: CORE_CHAIN_ID,
+      chainName: "Core Blockchain Mainnet",
+      nativeCurrency: { name: "CORE", symbol: "CORE", decimals: 18 },
+      rpcUrls: ["https://coredao.org"],
+      blockExplorerUrls: ["https://coredao.org"]
+    };
 
-body {
-  background-color: var(--bg-dark);
-  color: var(--text-main);
-  min-height: 100vh;
-  display: flex;
-  flex-direction: column;
-  overflow-x: hidden;
-  position: relative;
-}
+    function formatWeiToEther(hexWei) {
+      const wei = BigInt(hexWei);
+      const divisor = 10n ** 18n;
+      const whole = wei / divisor;
+      const fraction = (wei % divisor).toString().padStart(18, "0").slice(0, 4);
+      return `${whole.toLocaleString("en-US")}.${fraction}`;
+    }
 
-.bg-grid {
-  position: fixed;
-  inset: 0;
-  background-image: 
-    linear-gradient(to right, rgba(255, 255, 255, 0.025) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
-  background-size: 48px 48px;
-  mask-image: radial-gradient(circle at 50% 25%, black 35%, transparent 80%);
-  -webkit-mask-image: radial-gradient(circle at 50% 25%, black 35%, transparent 80%);
-  z-index: -2;
-  pointer-events: none;
-}
-
-.glow-orb {
-  position: fixed;
-  width: 550px;
-  height: 550px;
-  border-radius: 50%;
-  filter: blur(130px);
-  z-index: -1;
-  pointer-events: none;
-  opacity: 0.4;
-}
-
-.glow-1 {
-  top: -180px;
-  left: 50%;
-  transform: translateX(-50%);
-  background: radial-gradient(circle, #f97316, #ea580c);
-}
-
-.glow-2 {
-  bottom: -150px;
-  right: -100px;
-  width: 400px;
-  height: 400px;
-  background: radial-gradient(circle, #3b82f6, #1d4ed8);
-  opacity: 0.25;
-}
-
-nav {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 18px 7%;
-  border-bottom: 1px solid var(--border-subtle);
-  background: rgba(6, 8, 15, 0.75);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  position: sticky;
-  top: 0;
-  z-index: 50;
-}
-
-.brand {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  font-size: 1.25rem;
-  font-weight: 800;
-  letter-spacing: 0.5px;
-}
-
-.brand-icon {
-  width: 32px;
-  height: 32px;
-  border-radius: 10px;
-  background: linear-gradient(135deg, var(--core-orange), var(--core-amber));
-  display: grid;
-  place-items: center;
-  color: #090d16;
-  font-weight: 800;
-  font-size: 1rem;
-  box-shadow: 0 0 20px rgba(249, 115, 22, 0.4);
-}
-
-.brand span {
-  background: linear-gradient(to right, #ffffff, #cbd5e1);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-}
-
-.nav-actions {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.network-pill {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  background: rgba(249, 115, 22, 0.1);
-  border: 1px solid rgba(249, 115, 22, 0.25);
-  padding: 8px 14px;
-  border-radius: 99px;
-  font-size: 0.8rem;
-  font-weight: 600;
-  color: #fdba74;
-}
-
-.pulse-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: #22c55e;
-  box-shadow: 0 0 8px #22c55e;
-  animation: pulse 2s infinite;
-}
-
-@keyframes pulse {
-  0%, 100% { opacity: 1; transform: scale(1); }
-  50% { opacity: 0.5; transform: scale(0.85); }
-}
-
-.btn-wallet {
-  background: linear-gradient(135deg, #f97316, #ea580c);
-  color: #ffffff;
-  border: 1px solid rgba(255, 255, 255, 0.15);
-  padding: 10px 20px;
-  border-radius: 12px;
-  font-weight: 700;
-  font-size: 0.9rem;
-  cursor: pointer;
-  transition: all 0.25s ease;
-  box-shadow: 0 8px 20px -4px rgba(249, 115, 22, 0.45);
-}
-
-.btn-wallet:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 12px 24px -4px rgba(249, 115, 22, 0.65);
-  filter: brightness(1.06);
-}
-
-.btn-wallet.connected {
-  background: rgba(30, 41, 59, 0.9);
-  border: 1px solid rgba(249, 115, 22, 0.4);
-  color: #fdba74;
-  box-shadow: none;
-}
-.hero {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  padding: 60px 20px 80px;
-  max-width: 1100px;
-  margin: 0 auto;
-  width: 100%;
-}
-
-.badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  padding: 7px 16px;
-  border-radius: 99px;
-  font-size: 0.82rem;
-  font-weight: 600;
-  color: #e2e8f0;
-  margin-bottom: 24px;
-  backdrop-filter: blur(8px);
-}
-
-.badge span { color: var(--core-orange); font-weight: 700; }
-
-h1 {
-  font-size: clamp(2.2rem, 5vw, 3.6rem);
-  font-weight: 800;
-  text-align: center;
-  line-height: 1.15;
-  max-width: 780px;
-  margin-bottom: 18px;
-  letter-spacing: -0.02em;
-}
-
-.text-gradient {
-  background: linear-gradient(135deg, #ffffff 25%, #fdba74 65%, #f97316 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-}
-
-p.subtitle {
-  color: var(--text-muted);
-  text-align: center;
-  max-width: 560px;
-  font-size: 1.05rem;
-  line-height: 1.65;
-  margin-bottom: 42px;
-}
-
-.wallet-card {
-  background: var(--card-bg);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  border-radius: 24px;
-  padding: 28px;
-  width: 100%;
-  max-width: 460px;
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.1);
-  position: relative;
-  overflow: hidden;
-}
-
-.wallet-card::before {
-  content: "";
-  position: absolute;
-  top: 0; left: 0; right: 0; height: 2px;
-  background: linear-gradient(90deg, transparent, var(--core-orange), var(--core-amber), transparent);
-}
-
-.card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
-.card-title { font-size: 1rem; font-weight: 700; color: #f1f5f9; }
-.chain-tag {
-  font-size: 0.75rem; font-weight: 600; padding: 4px 10px; border-radius: 8px;
-  background: rgba(249, 115, 22, 0.15); color: #fb923c; border: 1px solid rgba(249, 115, 22, 0.3);
-}
-
-.balance-panel {
-  background: linear-gradient(145deg, rgba(15, 23, 42, 0.9), rgba(30, 41, 59, 0.5));
-  border: 1px solid rgba(249, 115, 22, 0.28);
-  border-radius: 18px;
-  padding: 20px;
-  margin-bottom: 16px;
-  text-align: left;
-  display: none;
-  animation: fadeIn 0.35s ease;
-}
-
-@keyframes fadeIn {
-  from { opacity: 0; transform: translateY(6px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
-.balance-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
-.balance-label { font-size: 0.8rem; color: var(--text-muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.6px; }
-
-.btn-refresh {
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  color: #cbd5e1;
-  font-size: 0.75rem;
-  padding: 4px 10px;
-  border-radius: 8px;
-  cursor: pointer;
-}
-
-.balance-value { font-size: 2rem; font-weight: 800; color: #ffffff; display: flex; align-items: baseline; gap: 8px; }
-.balance-symbol { font-size: 1.05rem; font-weight: 700; color: var(--core-orange); }
-
-.status-box {
-  background: rgba(9, 13, 22, 0.75);
-  border: 1px solid var(--border-subtle);
-  padding: 14px 16px;
-  border-radius: 14px;
-  font-size: 0.85rem;
-  color: var(--text-muted);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  margin-bottom: 18px;
-  text-align: left;
-}
-
-.address-mono { font-family: 'JetBrains Mono', monospace; color: #e2e8f0; font-size: 0.82rem; word-break: break-all; }
-
-.btn-copy {
-  background: rgba(249, 115, 22, 0.15);
-  border: 1px solid rgba(249, 115, 22, 0.3);
-  color: #fdba74;
-  padding: 6px 10px;
-  border-radius: 8px;
-  font-size: 0.75rem;
-  font-weight: 600;
-  cursor: pointer;
-  white-space: nowrap;
-  display: none;
-}
-
-.main-cta { width: 100%; padding: 15px; font-size: 0.98rem; border-radius: 14px; }
-.explorer-link { display: none; margin-top: 14px; font-size: 0.82rem; color: var(--text-muted); text-decoration: none; }
-.explorer-link:hover { color: var(--core-orange); }
-
-.stats-bar {
-  display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px;
-  width: 100%; max-width: 780px; margin-top: 48px; padding: 20px;
-  background: rgba(255, 255, 255, 0.02); border: 1px solid var(--border-subtle); border-radius: 20px;
-}
-
-.stat-item { text-align: center; }
-.stat-item:not(:last-child) { border-right: 1px solid var(--border-subtle); }
-.stat-num { font-size: 1.35rem; font-weight: 800; color: #f8fafc; }
-.stat-desc { font-size: 0.8rem; color: var(--text-muted); margin-top: 4px; }
-
-.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 22px; width: 100%; margin-top: 48px; }
-.feature-card {
-  background: rgba(17, 24, 39, 0.45); border: 1px solid var(--border-subtle);
-  padding: 26px; border-radius: 20px; text-align: left; transition: all 0.3s ease;
-}
-.feature-card:hover { transform: translateY(-4px); border-color: rgba(249, 115, 22, 0.35); background: rgba(17, 24, 39, 0.75); }
-.feature-icon {
-  width: 44px; height: 44px; border-radius: 12px; background: rgba(249, 115, 22, 0.12);
-  border: 1px solid rgba(249, 115, 22, 0.25); display: grid; place-items: center; font-size: 1.25rem; margin-bottom: 16px;
-}
-.feature-card h3 { color: #f1f5f9; margin-bottom: 8px; font-size: 1.1rem; font-weight: 700; }
-.feature-card p { color: var(--text-muted); font-size: 0.9rem; line-height: 1.6; }
-
-footer { text-align: center; padding: 24px; border-top: 1px solid var(--border-subtle); color: #64748b; font-size: 0.82rem; }
-
-@media (max-width: 640px) {
-  .network-pill { display: none; }
-  .stats-bar { grid-template-columns: 1fr; gap: 14px; }
-  .stat-item:not(:last-child) { border-right: none; border-bottom: 1px solid var(--border-subtle); padding-bottom: 14px; }
-}
-const navBtn = document.getElementById("navConnectBtn");
-const mainBtn = document.getElementById("mainConnectBtn");
-const statusBox = document.getElementById("walletStatus");
-const balanceBox = document.getElementById("balanceBox");
-const balanceText = document.getElementById("walletBalance");
-const copyBtn = document.getElementById("copyBtn");
-const refreshBtn = document.getElementById("refreshBtn");
-const explorerLink = document.getElementById("explorerLink");
-
-let currentAddress = null;
-
-const CORE_CHAIN_ID = "0x45c";
-const CORE_NETWORK_PARAMS = {
-  chainId: CORE_CHAIN_ID,
-  chainName: "Core Blockchain Mainnet",
-  nativeCurrency: {
-    name: "CORE",
-    symbol: "CORE",
-    decimals: 18
-  },
-  rpcUrls: ["https://coredao.org"],
-  blockExplorerUrls: ["https://coredao.org"]
-};
-
-function formatWeiToEther(hexWei) {
-  const wei = BigInt(hexWei);
-  const divisor = 10n ** 18n;
-  const whole = wei / divisor;
-  const fraction = (wei % divisor).toString().padStart(18, "0").slice(0, 4);
-  return `${whole.toLocaleString("en-US")}.${fraction}`;
-}
-
-async function ensureCoreNetwork() {
-  const currentChainId = await window.ethereum.request({ method: "eth_chainId" });
-  if (currentChainId.toLowerCase() !== CORE_CHAIN_ID) {
-    try {
-      await window.ethereum.request({
-        method: "wallet_switchEthereumChain",
-        params: [{ chainId: CORE_CHAIN_ID }]
-      });
-    } catch (switchError) {
-      if (switchError.code === 4902) {
-        await window.ethereum.request({
-          method: "wallet_addEthereumChain",
-          params: [CORE_NETWORK_PARAMS]
-        });
-      } else {
-        throw switchError;
+    async function ensureCoreNetwork() {
+      const currentChainId = await window.ethereum.request({ method: "eth_chainId" });
+      if (currentChainId.toLowerCase() !== CORE_CHAIN_ID) {
+        try {
+          await window.ethereum.request({ method: "wallet_switchEthereumChain", params: [{ chainId: CORE_CHAIN_ID }] });
+        } catch (switchError) {
+          if (switchError.code === 4902) {
+            await window.ethereum.request({ method: "wallet_addEthereumChain", params: [CORE_NETWORK_PARAMS] });
+          } else { throw switchError; }
+        }
       }
     }
-  }
-}
 
-async function updateWalletInfo(addr) {
-  currentAddress = addr;
-  const shortAddr = addr.slice(0, 6) + "..." + addr.slice(-4);
+    async function updateWalletInfo(addr) {
+      currentAddress = addr;
+      const shortAddr = addr.slice(0, 6) + "..." + addr.slice(-4);
+      navBtn.innerText = shortAddr;
+      navBtn.classList.add("connected");
+      mainBtn.innerText = "Dompet Terhubung ✓";
+      mainBtn.classList.add("connected");
+      statusBox.innerHTML = `<span class="address-mono">${addr}</span>`;
+      copyBtn.style.display = "inline-block";
+      explorerLink.href = `https://coredao.orgaddress/${addr}`;
+      explorerLink.style.display = "block";
 
-  navBtn.innerText = shortAddr;
-  navBtn.classList.add("connected");
-  mainBtn.innerText = "Dompet Terhubung ✓";
-  mainBtn.classList.add("connected");
+      try {
+        await ensureCoreNetwork();
+        const balanceHex = await window.ethereum.request({ method: "eth_getBalance", params: [addr, "latest"] });
+        balanceText.innerText = formatWeiToEther(balanceHex);
+        balanceBox.style.display = "block";
+      } catch (err) {
+        statusBox.innerText = "Harap beralih ke jaringan Core Blockchain (Chain ID: 1116) untuk melihat saldo.";
+        balanceBox.style.display = "none";
+        copyBtn.style.display = "none";
+      }
+    }
 
-  statusBox.innerHTML = `<span class="address-mono">${addr}</span>`;
-  copyBtn.style.display = "inline-block";
-  explorerLink.href = `https://coredao.orgaddress/${addr}`;
-  explorerLink.style.display = "inline-block";
+    async function connectWallet() {
+      if (typeof window.ethereum !== "undefined") {
+        try {
+          const accounts = await window.ethereum.request({ method: "eth_requestAccounts" });
+          await updateWalletInfo(accounts[0]);
+        } catch (err) {
+          statusBox.innerText = "Koneksi atau perpindahan jaringan dibatalkan.";
+          balanceBox.style.display = "none";
+          copyBtn.style.display = "none";
+        }
+      } else {
+        statusBox.innerText = "Dompet Web3 tidak terdeteksi. Buka halaman ini melalui DApp Browser di aplikasi MetaMask, OKX Wallet, atau Bitget Wallet.";
+      }
+    }
 
-  try {
-    await ensureCoreNetwork();
-    const balanceHex = await window.ethereum.request({
-      method: "eth_getBalance",
-      params: [addr, "latest"]
+    copyBtn.addEventListener("click", async () => {
+      if (!currentAddress) return;
+      await navigator.clipboard.writeText(currentAddress);
+      copyBtn.innerText = "Tersalin!";
+      setTimeout(() => { copyBtn.innerText = "Salin"; }, 1800);
     });
 
-    balanceText.innerText = formatWeiToEther(balanceHex);
-    balanceBox.style.display = "block";
-  } catch (err) {
-    statusBox.innerText = "Harap beralih ke jaringan Core Blockchain (Chain ID: 1116) untuk melihat saldo.";
-    balanceBox.style.display = "none";
-    copyBtn.style.display = "none";
-  }
-}
+    refreshBtn.addEventListener("click", async () => {
+      if (!currentAddress) return;
+      refreshBtn.innerText = "Memuat...";
+      await updateWalletInfo(currentAddress);
+      refreshBtn.innerText = "↻ Refresh";
+    });
 
-async function connectWallet() {
-  if (typeof window.ethereum !== "undefined") {
-    try {
-      const accounts = await window.ethereum.request({ method: "eth_requestAccounts" });
-      await updateWalletInfo(accounts[0]);
-    } catch (err) {
-      statusBox.innerText = "Koneksi atau perpindahan jaringan dibatalkan.";
-      balanceBox.style.display = "none";
-      copyBtn.style.display = "none";
+    if (typeof window.ethereum !== "undefined") {
+      window.ethereum.on("accountsChanged", (accounts) => {
+        if (accounts.length > 0) { updateWalletInfo(accounts[0]); }
+        else {
+          currentAddress = null;
+          navBtn.innerText = "Connect Wallet"; navBtn.classList.remove("connected");
+          mainBtn.innerText = "Hubungkan Dompet Core DAO"; mainBtn.classList.remove("connected");
+          statusBox.innerText = "Belum terhubung ke dompet Web3";
+          balanceBox.style.display = "none"; copyBtn.style.display = "none"; explorerLink.style.display = "none";
+        }
+      });
+      window.ethereum.on("chainChanged", async () => {
+        const accounts = await window.ethereum.request({ method: "eth_accounts" });
+        if (accounts.length > 0) { updateWalletInfo(accounts[0]); }
+      });
     }
-  } else {
-    statusBox.innerText = "Dompet Web3 tidak terdeteksi. Buka halaman ini melalui DApp Browser di aplikasi MetaMask, OKX Wallet, atau Bitget Wallet.";
-  }
-}
 
-copyBtn.addEventListener("click", async () => {
-  if (!currentAddress) return;
-  await navigator.clipboard.writeText(currentAddress);
-  copyBtn.innerText = "Tersalin!";
-  setTimeout(() => { copyBtn.innerText = "Salin"; }, 1800);
-});
-
-refreshBtn.addEventListener("click", async () => {
-  if (!currentAddress) return;
-  refreshBtn.innerText = "Memuat...";
-  await updateWalletInfo(currentAddress);
-  refreshBtn.innerText = "↻ Refresh";
-});
-
-if (typeof window.ethereum !== "undefined") {
-  window.ethereum.on("accountsChanged", (accounts) => {
-    if (accounts.length > 0) {
-      updateWalletInfo(accounts[0]);
-    } else {
-      currentAddress = null;
-      navBtn.innerText = "Connect Wallet";
-      navBtn.classList.remove("connected");
-      mainBtn.innerText = "Hubungkan Dompet Core DAO";
-      mainBtn.classList.remove("connected");
-      statusBox.innerText = "Belum terhubung ke dompet Web3";
-      balanceBox.style.display = "none";
-      copyBtn.style.display = "none";
-      explorerLink.style.display = "none";
-    }
-  });
-
-  window.ethereum.on("chainChanged", async () => {
-    const accounts = await window.ethereum.request({ method: "eth_accounts" });
-    if (accounts.length > 0) {
-      updateWalletInfo(accounts[0]);
-    }
-  });
-}
-
-navBtn.addEventListener("click", connectWallet);
-mainBtn.addEventListener("click", connectWallet);
+    navBtn.addEventListener("click", connectWallet);
+    mainBtn.addEventListener("click", connectWallet);
+  </script>
+</body>
+</html>
