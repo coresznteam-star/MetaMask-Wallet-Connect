@@ -3,15 +3,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CoreSZN Web3 Portal — Core DAO Ecosystem</title>
+  <title>CoreSZN Web3 Portal — BOW/WCORE Live Chart</title>
   <link rel="preconnect" href="https://googleapis.com">
   <link rel="preconnect" href="https://gstatic.com" crossorigin>
-  <link href="https://googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
     :root {
       --bg-dark: #06080f;
-      --card-bg: rgba(17, 24, 39, 0.72);
-      --border-subtle: rgba(255, 255, 255, 0.1);
+      --panel-bg: rgba(13, 18, 30, 0.85);
+      --border-subtle: rgba(255, 255, 255, 0.09);
       --core-orange: #f97316;
       --core-amber: #fbbf24;
       --text-main: #f8fafc;
@@ -33,25 +33,25 @@
     .bg-grid {
       position: fixed; inset: 0;
       background-image: 
-        linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+        linear-gradient(to right, rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
       background-size: 48px 48px;
-      mask-image: radial-gradient(circle at 50% 25%, black 35%, transparent 80%);
-      -webkit-mask-image: radial-gradient(circle at 50% 25%, black 35%, transparent 80%);
+      mask-image: radial-gradient(circle at 50% 20%, black 35%, transparent 85%);
+      -webkit-mask-image: radial-gradient(circle at 50% 20%, black 35%, transparent 85%);
       z-index: -2; pointer-events: none;
     }
 
     .glow-orb {
       position: fixed; width: 520px; height: 520px; border-radius: 50%;
-      filter: blur(130px); z-index: -1; pointer-events: none; opacity: 0.42;
+      filter: blur(130px); z-index: -1; pointer-events: none; opacity: 0.35;
+      top: -180px; left: 50%; transform: translateX(-50%);
+      background: radial-gradient(circle, #f97316, #ea580c);
     }
-    .glow-1 { top: -180px; left: 50%; transform: translateX(-50%); background: radial-gradient(circle, #f97316, #ea580c); }
-    .glow-2 { bottom: -150px; right: -100px; width: 380px; height: 380px; background: radial-gradient(circle, #3b82f6, #1d4ed8); opacity: 0.25; }
 
     nav {
       display: flex; justify-content: space-between; align-items: center;
       padding: 16px 6%; border-bottom: 1px solid var(--border-subtle);
-      background: rgba(6, 8, 15, 0.8); backdrop-filter: blur(16px);
+      background: rgba(6, 8, 15, 0.85); backdrop-filter: blur(16px);
       position: sticky; top: 0; z-index: 50;
     }
 
@@ -62,7 +62,6 @@
       display: grid; place-items: center; color: #090d16; font-weight: 800;
       box-shadow: 0 0 20px rgba(249, 115, 22, 0.45);
     }
-    .brand span { background: linear-gradient(to right, #fff, #cbd5e1); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
 
     .nav-actions { display: flex; align-items: center; gap: 10px; }
     .network-pill {
@@ -76,122 +75,284 @@
       background: linear-gradient(135deg, #f97316, #ea580c);
       color: #fff; border: 1px solid rgba(255, 255, 255, 0.15);
       padding: 10px 18px; border-radius: 12px; font-weight: 700; font-size: 0.88rem;
-      cursor: pointer; transition: 0.25s; box-shadow: 0 8px 20px -4px rgba(249, 115, 22, 0.5);
+      cursor: pointer; transition: 0.2s; box-shadow: 0 8px 20px -4px rgba(249, 115, 22, 0.45);
     }
-    .btn-wallet:hover { transform: translateY(-2px); filter: brightness(1.08); }
     .btn-wallet.connected { background: rgba(30, 41, 59, 0.9); border-color: rgba(249, 115, 22, 0.45); color: #fdba74; box-shadow: none; }
 
     .hero {
       flex: 1; display: flex; flex-direction: column; align-items: center;
-      padding: 48px 20px 70px; max-width: 1100px; margin: 0 auto; width: 100%;
+      padding: 40px 16px 70px; max-width: 960px; margin: 0 auto; width: 100%;
     }
 
     .badge {
       display: inline-flex; align-items: center; gap: 8px;
       background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.12);
-      padding: 7px 15px; border-radius: 99px; font-size: 0.8rem; font-weight: 600;
-      color: #e2e8f0; margin-bottom: 22px;
+      padding: 6px 14px; border-radius: 99px; font-size: 0.78rem; font-weight: 600;
+      color: #e2e8f0; margin-bottom: 18px;
     }
     .badge span { color: var(--core-orange); font-weight: 700; }
 
     h1 {
-      font-size: clamp(2.1rem, 5vw, 3.5rem); font-weight: 800; text-align: center;
-      line-height: 1.15; max-width: 780px; margin-bottom: 16px; letter-spacing: -0.02em;
+      font-size: clamp(2rem, 5vw, 3.2rem); font-weight: 800; text-align: center;
+      line-height: 1.15; max-width: 720px; margin-bottom: 14px; letter-spacing: -0.02em;
     }
     .text-gradient {
       background: linear-gradient(135deg, #ffffff 25%, #fdba74 65%, #f97316 100%);
       -webkit-background-clip: text; -webkit-text-fill-color: transparent;
     }
-
     p.subtitle {
-      color: var(--text-muted); text-align: center; max-width: 560px;
-      font-size: 1rem; line-height: 1.65; margin-bottom: 36px;
+      color: var(--text-muted); text-align: center; max-width: 540px;
+      font-size: 0.96rem; line-height: 1.6; margin-bottom: 32px;
     }
-
+    /* Wallet Card */
     .wallet-card {
-      background: var(--card-bg); border: 1px solid rgba(255, 255, 255, 0.14);
-      border-radius: 24px; padding: 24px; width: 100%; max-width: 450px;
-      backdrop-filter: blur(20px); box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.7);
-      position: relative; overflow: hidden;
+      background: var(--panel-bg); border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 20px; padding: 22px; width: 100%; max-width: 480px;
+      backdrop-filter: blur(20px); margin-bottom: 28px;
+      box-shadow: 0 20px 45px -12px rgba(0, 0, 0, 0.7);
     }
-    .wallet-card::before {
-      content: ""; position: absolute; top: 0; left: 0; right: 0; height: 2px;
-      background: linear-gradient(90deg, transparent, var(--core-orange), var(--core-amber), transparent);
-    }
-
-    .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; }
-    .card-title { font-size: 1rem; font-weight: 700; color: #f1f5f9; }
+    .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+    .card-title { font-size: 0.95rem; font-weight: 700; color: #f1f5f9; }
     .chain-tag {
-      font-size: 0.75rem; font-weight: 600; padding: 4px 10px; border-radius: 8px;
+      font-size: 0.72rem; font-weight: 600; padding: 4px 10px; border-radius: 8px;
       background: rgba(249, 115, 22, 0.15); color: #fb923c; border: 1px solid rgba(249, 115, 22, 0.3);
     }
-
     .balance-panel {
-      background: linear-gradient(145deg, rgba(15, 23, 42, 0.92), rgba(30, 41, 59, 0.55));
-      border: 1px solid rgba(249, 115, 22, 0.3); border-radius: 18px;
-      padding: 18px; margin-bottom: 16px; text-align: left; display: none;
+      background: rgba(9, 13, 22, 0.85); border: 1px solid rgba(249, 115, 22, 0.3);
+      border-radius: 14px; padding: 16px; margin-bottom: 14px; display: none;
     }
     .balance-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
-    .balance-label { font-size: 0.76rem; color: var(--text-muted); font-weight: 600; text-transform: uppercase; }
+    .balance-label { font-size: 0.74rem; color: var(--text-muted); font-weight: 600; text-transform: uppercase; }
     .btn-refresh {
       background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.12);
-      color: #e2e8f0; font-size: 0.74rem; padding: 4px 10px; border-radius: 8px; cursor: pointer;
+      color: #e2e8f0; font-size: 0.72rem; padding: 4px 9px; border-radius: 6px; cursor: pointer;
     }
-    .balance-value { font-size: 1.9rem; font-weight: 800; color: #fff; display: flex; align-items: baseline; gap: 8px; }
-    .balance-symbol { font-size: 1rem; font-weight: 700; color: var(--core-orange); }
+    .balance-value { font-size: 1.8rem; font-weight: 800; color: #fff; display: flex; align-items: baseline; gap: 8px; }
+    .balance-symbol { font-size: 0.95rem; font-weight: 700; color: var(--core-orange); }
 
     .status-box {
       background: rgba(9, 13, 22, 0.8); border: 1px solid var(--border-subtle);
-      padding: 14px; border-radius: 14px; font-size: 0.85rem; color: var(--text-muted);
-      display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 16px;
+      padding: 12px 14px; border-radius: 12px; font-size: 0.82rem; color: var(--text-muted);
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px;
     }
-    .address-mono { font-family: 'JetBrains Mono', monospace; color: #e2e8f0; font-size: 0.8rem; word-break: break-all; }
+    .address-mono { font-family: 'JetBrains Mono', monospace; color: #e2e8f0; font-size: 0.78rem; word-break: break-all; }
     .btn-copy {
       background: rgba(249, 115, 22, 0.18); border: 1px solid rgba(249, 115, 22, 0.35);
-      color: #fdba74; padding: 6px 10px; border-radius: 8px; font-size: 0.75rem; font-weight: 600;
-      cursor: pointer; white-space: nowrap; display: none;
+      color: #fdba74; padding: 5px 9px; border-radius: 6px; font-size: 0.72rem; font-weight: 600;
+      cursor: pointer; display: none;
+    }
+    .main-cta { width: 100%; padding: 14px; font-size: 0.94rem; border-radius: 12px; }
+    .explorer-link { display: none; margin-top: 12px; font-size: 0.8rem; color: var(--text-muted); text-decoration: none; text-align: center; }
+
+    /* Terminal Chart Module (Mirip eacchype.com) */
+    .terminal-wrap {
+      width: 100%; max-width: 480px;
+      background: #0a0c10; border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 16px; overflow: hidden;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.85);
     }
 
-    .main-cta { width: 100%; padding: 15px; font-size: 0.96rem; border-radius: 14px; }
-    .explorer-link { display: none; margin-top: 14px; font-size: 0.82rem; color: var(--text-muted); text-decoration: none; text-align: center; }
-    .explorer-link:hover { color: var(--core-orange); }
+    .terminal-top {
+      padding: 14px 16px; border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex; justify-content: space-between; align-items: center;
+      background: rgba(255, 255, 255, 0.02);
+    }
+    .pair-title { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 0.95rem; }
+    .pair-dex { font-size: 0.7rem; padding: 2px 7px; border-radius: 5px; background: rgba(249, 115, 22, 0.18); color: #fb923c; font-weight: 700; }
+    .live-price-tag { font-family: 'JetBrains Mono', monospace; font-size: 0.9rem; font-weight: 700; color: #fff; text-align: right; }
+    .price-change { font-size: 0.72rem; font-family: 'JetBrains Mono', monospace; font-weight: 600; }
+    .up { color: #22c55e; }
+    .down { color: #ef4444; }
 
-    .stats-bar {
-      display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px;
-      width: 100%; max-width: 780px; margin-top: 42px; padding: 20px;
-      background: rgba(255, 255, 255, 0.03); border: 1px solid var(--border-subtle); border-radius: 20px;
+    .chart-toolbar {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 10px 14px; border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      gap: 6px; flex-wrap: wrap;
     }
-    .stat-item { text-align: center; }
-    .stat-item:not(:last-child) { border-right: 1px solid var(--border-subtle); }
-    .stat-num { font-size: 1.25rem; font-weight: 800; color: #f8fafc; }
-    .stat-desc { font-size: 0.8rem; color: var(--text-muted); margin-top: 4px; }
+    .tf-group, .mode-group { display: flex; gap: 4px; }
+    .t-btn {
+      background: transparent; border: 1px solid transparent; color: #64748b;
+      font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; font-weight: 700;
+      padding: 5px 8px; border-radius: 6px; cursor: pointer; transition: 0.15s;
+    }
+    .t-btn:hover { color: #e2e8f0; }
+    .t-btn.active {
+      background: rgba(255, 255, 255, 0.08); border-color: rgba(255, 255, 255, 0.22); color: #ffffff;
+    }
 
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; width: 100%; margin-top: 42px; }
-    .feature-card {
-      background: rgba(17, 24, 39, 0.55); border: 1px solid var(--border-subtle);
-      padding: 24px; border-radius: 20px; text-align: left;
+    .canvas-box {
+      position: relative; width: 100%; height: 270px; background: #07090d;
+      padding: 8px 0;
     }
-    .feature-icon {
-      width: 42px; height: 42px; border-radius: 12px; background: rgba(249, 115, 22, 0.15);
-      border: 1px solid rgba(249, 115, 22, 0.3); display: grid; place-items: center; font-size: 1.2rem; margin-bottom: 14px;
+    canvas#bowChart { width: 100%; height: 100%; display: block; }
+
+    .chart-loading {
+      position: absolute; inset: 0; display: grid; place-items: center;
+      font-family: 'JetBrains Mono', monospace; font-size: 0.78rem; color: #94a3b8;
+      background: rgba(7, 9, 13, 0.75);
     }
-    .feature-card h3 { color: #f1f5f9; margin-bottom: 8px; font-size: 1.05rem; font-weight: 700; }
-    .feature-card p { color: var(--text-muted); font-size: 0.88rem; line-height: 1.6; }
+
+    /* 2x3 Metrics Grid (Mirip Referensi) */
+    .metrics-grid {
+      display: grid; grid-template-columns: repeat(2, 1fr);
+      border-top: 1px solid rgba(255, 255, 255, 0.09);
+      background: #090b10;
+    }
+    .metric-cell {
+      padding: 16px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+    }
+    .metric-cell:nth-child(odd) { border-right: 1px solid rgba(255, 255, 255, 0.07); }
+    .metric-label {
+      font-family: 'JetBrains Mono', monospace; font-size: 0.68rem;
+      color: #64748b; text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 6px;
+    }
+    .metric-val {
+      font-family: 'JetBrains Mono', monospace; font-size: 1.2rem;
+      font-weight: 700; color: #f8fafc;
+    }
+    .metric-sub {
+      font-family: 'JetBrains Mono', monospace; font-size: 0.7rem;
+      color: #64748b; margin-top: 4px;
+    }
+
+    .pool-footer {
+      padding: 10px 16px; background: #06080c;
+      display: flex; justify-content: space-between; align-items: center;
+      font-family: 'JetBrains Mono', monospace; font-size: 0.68rem; color: #64748b;
+    }
+    .pool-footer a { color: #fb923c; text-decoration: none; }
 
     footer { text-align: center; padding: 24px; border-top: 1px solid var(--border-subtle); color: #64748b; font-size: 0.8rem; }
-
-    @media (max-width: 640px) {
-      .network-pill { display: none; }
-      .stats-bar { grid-template-columns: 1fr; gap: 14px; }
-      .stat-item:not(:last-child) { border-right: none; border-bottom: 1px solid var(--border-subtle); padding-bottom: 14px; }
+    @media (max-width: 640px) { .network-pill { display: none; } }
+  </style>
+</head>
+    /* Wallet Card */
+    .wallet-card {
+      background: var(--panel-bg); border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 20px; padding: 22px; width: 100%; max-width: 480px;
+      backdrop-filter: blur(20px); margin-bottom: 28px;
+      box-shadow: 0 20px 45px -12px rgba(0, 0, 0, 0.7);
     }
+    .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+    .card-title { font-size: 0.95rem; font-weight: 700; color: #f1f5f9; }
+    .chain-tag {
+      font-size: 0.72rem; font-weight: 600; padding: 4px 10px; border-radius: 8px;
+      background: rgba(249, 115, 22, 0.15); color: #fb923c; border: 1px solid rgba(249, 115, 22, 0.3);
+    }
+    .balance-panel {
+      background: rgba(9, 13, 22, 0.85); border: 1px solid rgba(249, 115, 22, 0.3);
+      border-radius: 14px; padding: 16px; margin-bottom: 14px; display: none;
+    }
+    .balance-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+    .balance-label { font-size: 0.74rem; color: var(--text-muted); font-weight: 600; text-transform: uppercase; }
+    .btn-refresh {
+      background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.12);
+      color: #e2e8f0; font-size: 0.72rem; padding: 4px 9px; border-radius: 6px; cursor: pointer;
+    }
+    .balance-value { font-size: 1.8rem; font-weight: 800; color: #fff; display: flex; align-items: baseline; gap: 8px; }
+    .balance-symbol { font-size: 0.95rem; font-weight: 700; color: var(--core-orange); }
+
+    .status-box {
+      background: rgba(9, 13, 22, 0.8); border: 1px solid var(--border-subtle);
+      padding: 12px 14px; border-radius: 12px; font-size: 0.82rem; color: var(--text-muted);
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px;
+    }
+    .address-mono { font-family: 'JetBrains Mono', monospace; color: #e2e8f0; font-size: 0.78rem; word-break: break-all; }
+    .btn-copy {
+      background: rgba(249, 115, 22, 0.18); border: 1px solid rgba(249, 115, 22, 0.35);
+      color: #fdba74; padding: 5px 9px; border-radius: 6px; font-size: 0.72rem; font-weight: 600;
+      cursor: pointer; display: none;
+    }
+    .main-cta { width: 100%; padding: 14px; font-size: 0.94rem; border-radius: 12px; }
+    .explorer-link { display: none; margin-top: 12px; font-size: 0.8rem; color: var(--text-muted); text-decoration: none; text-align: center; }
+
+    /* Terminal Chart Module (Mirip eacchype.com) */
+    .terminal-wrap {
+      width: 100%; max-width: 480px;
+      background: #0a0c10; border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 16px; overflow: hidden;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.85);
+    }
+
+    .terminal-top {
+      padding: 14px 16px; border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex; justify-content: space-between; align-items: center;
+      background: rgba(255, 255, 255, 0.02);
+    }
+    .pair-title { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 0.95rem; }
+    .pair-dex { font-size: 0.7rem; padding: 2px 7px; border-radius: 5px; background: rgba(249, 115, 22, 0.18); color: #fb923c; font-weight: 700; }
+    .live-price-tag { font-family: 'JetBrains Mono', monospace; font-size: 0.9rem; font-weight: 700; color: #fff; text-align: right; }
+    .price-change { font-size: 0.72rem; font-family: 'JetBrains Mono', monospace; font-weight: 600; }
+    .up { color: #22c55e; }
+    .down { color: #ef4444; }
+
+    .chart-toolbar {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 10px 14px; border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      gap: 6px; flex-wrap: wrap;
+    }
+    .tf-group, .mode-group { display: flex; gap: 4px; }
+    .t-btn {
+      background: transparent; border: 1px solid transparent; color: #64748b;
+      font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; font-weight: 700;
+      padding: 5px 8px; border-radius: 6px; cursor: pointer; transition: 0.15s;
+    }
+    .t-btn:hover { color: #e2e8f0; }
+    .t-btn.active {
+      background: rgba(255, 255, 255, 0.08); border-color: rgba(255, 255, 255, 0.22); color: #ffffff;
+    }
+
+    .canvas-box {
+      position: relative; width: 100%; height: 270px; background: #07090d;
+      padding: 8px 0;
+    }
+    canvas#bowChart { width: 100%; height: 100%; display: block; }
+
+    .chart-loading {
+      position: absolute; inset: 0; display: grid; place-items: center;
+      font-family: 'JetBrains Mono', monospace; font-size: 0.78rem; color: #94a3b8;
+      background: rgba(7, 9, 13, 0.75);
+    }
+
+    /* 2x3 Metrics Grid (Mirip Referensi) */
+    .metrics-grid {
+      display: grid; grid-template-columns: repeat(2, 1fr);
+      border-top: 1px solid rgba(255, 255, 255, 0.09);
+      background: #090b10;
+    }
+    .metric-cell {
+      padding: 16px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+    }
+    .metric-cell:nth-child(odd) { border-right: 1px solid rgba(255, 255, 255, 0.07); }
+    .metric-label {
+      font-family: 'JetBrains Mono', monospace; font-size: 0.68rem;
+      color: #64748b; text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 6px;
+    }
+    .metric-val {
+      font-family: 'JetBrains Mono', monospace; font-size: 1.2rem;
+      font-weight: 700; color: #f8fafc;
+    }
+    .metric-sub {
+      font-family: 'JetBrains Mono', monospace; font-size: 0.7rem;
+      color: #64748b; margin-top: 4px;
+    }
+
+    .pool-footer {
+      padding: 10px 16px; background: #06080c;
+      display: flex; justify-content: space-between; align-items: center;
+      font-family: 'JetBrains Mono', monospace; font-size: 0.68rem; color: #64748b;
+    }
+    .pool-footer a { color: #fb923c; text-decoration: none; }
+
+    footer { text-align: center; padding: 24px; border-top: 1px solid var(--border-subtle); color: #64748b; font-size: 0.8rem; }
+    @media (max-width: 640px) { .network-pill { display: none; } }
   </style>
 </head>
 <body>
-
   <div class="bg-grid"></div>
   <div class="glow-orb glow-1"></div>
-  <div class="glow-orb glow-2"></div>
 
   <nav>
     <div class="brand">
@@ -199,22 +360,20 @@
       <span>CORESZN</span>
     </div>
     <div class="nav-actions">
-      <div class="network-pill">
-        <div class="pulse-dot"></div>
-        Core Mainnet (1116)
-      </div>
+      <div class="network-pill"><div class="pulse-dot"></div>Core Mainnet (1116)</div>
       <button class="btn-wallet" id="navConnectBtn">Connect Wallet</button>
     </div>
   </nav>
 
   <section class="hero">
-    <div class="badge"><span>● LIVE</span> Powered by Core DAO Blockchain</div>
-    <h1>Gerbang Utama Menuju <span class="text-gradient">Ekosistem CoreSZN</span></h1>
-    <p class="subtitle">Hubungkan dompet Web3 Anda ke jaringan Core Blockchain untuk memantau saldo aset secara real-time, akses staking, dan utilitas komunitas terdesentralisasi.</p>
+    <div class="badge"><span>● LIVE</span> Core DAO Decentralized Portal</div>
+    <h1>Ekosistem &amp; Market <span class="text-gradient">BOW / WCORE</span></h1>
+    <p class="subtitle">Hubungkan dompet Core DAO untuk mengecek total saldo CORE Anda dan pantau grafik pergerakan pool BOW/WCORE secara real-time.</p>
 
+    <!-- Kartu Saldo Dompet -->
     <div class="wallet-card">
       <div class="card-header">
-        <span class="card-title">Dompet Web3 Anda</span>
+        <span class="card-title">Status Dompet Anda</span>
         <span class="chain-tag">Chain ID: 1116</span>
       </div>
 
@@ -235,37 +394,85 @@
       </div>
 
       <button class="btn-wallet main-cta" id="mainConnectBtn">Hubungkan Dompet Core DAO</button>
-      <a href="#" target="_blank" rel="noopener noreferrer" class="explorer-link" id="explorerLink">Lihat riwayat transaksi di Core Scan ↗</a>
+      <a href="#" target="_blank" rel="noopener noreferrer" class="explorer-link" id="explorerLink">Lihat transaksi di Core Scan ↗</a>
     </div>
 
-    <div class="stats-bar">
-      <div class="stat-item"><div class="stat-num">Satoshi Plus</div><div class="stat-desc">Konsensus Keamanan</div></div>
-      <div class="stat-item"><div class="stat-num">&lt; $0.01</div><div class="stat-desc">Rata-rata Biaya Gas</div></div>
-      <div class="stat-item"><div class="stat-num">EVM Native</div><div class="stat-desc">Kompatibel Penuh</div></div>
-    </div>
+    <!-- Live Chart BOW/WCORE -->
+    <div class="terminal-wrap">
+      <div class="terminal-top">
+        <div class="pair-title">
+          <span>BOW / WCORE</span>
+          <span class="pair-dex">ArcherSwap</span>
+        </div>
+        <div>
+          <div class="live-price-tag" id="headerPrice">$0.000000</div>
+          <div class="price-change" id="headerChange">0.00% (24h)</div>
+        </div>
+      </div>
 
-    <div class="grid">
-      <div class="feature-card">
-        <div class="feature-icon">⚡</div>
-        <h3>Eksekusi Instan</h3>
-        <p>Finalitas blok cepat dan biaya transaksi ultra-rendah langsung di atas jaringan utama Core DAO.</p>
+      <div class="chart-toolbar">
+        <div class="tf-group" id="tfButtons">
+          <button class="t-btn" data-tf="minute" data-agg="1">1M</button>
+          <button class="t-btn" data-tf="minute" data-agg="5">5M</button>
+          <button class="t-btn" data-tf="minute" data-agg="15">15M</button>
+          <button class="t-btn active" data-tf="hour" data-agg="1">1H</button>
+          <button class="t-btn" data-tf="hour" data-agg="4">4H</button>
+          <button class="t-btn" data-tf="day" data-agg="1">1D</button>
+        </div>
+        <div class="mode-group" id="modeButtons">
+          <button class="t-btn active" data-mode="line">LINE</button>
+          <button class="t-btn" data-mode="bars">BARS</button>
+        </div>
       </div>
-      <div class="feature-card">
-        <div class="feature-icon">🛡️</div>
-        <h3>100% Non-Kustodial</h3>
-        <p>Kunci privat dan aset kripto tetap sepenuhnya dalam kendali Anda tanpa perantara pihak ketiga.</p>
+
+      <div class="canvas-box">
+        <canvas id="bowChart"></canvas>
+        <div class="chart-loading" id="chartLoader">Memuat data pool BOW/WCORE...</div>
       </div>
-      <div class="feature-card">
-        <div class="feature-icon">🔗</div>
-        <h3>Multi-Wallet Support</h3>
-        <p>Terintegrasi mulus dengan MetaMask, OKX Wallet, Bitget Wallet, dan Trust Wallet di desktop maupun mobile.</p>
+
+      <div class="metrics-grid">
+        <div class="metric-cell">
+          <div class="metric-label">BOW PRICE (WCORE)</div>
+          <div class="metric-val" id="mWcorePrice">--</div>
+          <div class="metric-sub" id="mUsdPrice">USD: --</div>
+        </div>
+        <div class="metric-cell">
+          <div class="metric-label">FDV / MARKET CAP</div>
+          <div class="metric-val" id="mFdv">--</div>
+          <div class="metric-sub" id="mChange1h">1H: --</div>
+        </div>
+        <div class="metric-cell">
+          <div class="metric-label">VOL 24H</div>
+          <div class="metric-val" id="mVol24">--</div>
+          <div class="metric-sub" id="mTx24">Txns: --</div>
+        </div>
+        <div class="metric-cell">
+          <div class="metric-label">LIQUIDITY</div>
+          <div class="metric-val" id="mLiq">--</div>
+          <div class="metric-sub">BOW + WCORE Pool</div>
+        </div>
+        <div class="metric-cell">
+          <div class="metric-label">24H BUYS</div>
+          <div class="metric-val up" id="mBuys">--</div>
+          <div class="metric-sub">Transaksi Beli</div>
+        </div>
+        <div class="metric-cell">
+          <div class="metric-label">24H SELLS</div>
+          <div class="metric-val down" id="mSells">--</div>
+          <div class="metric-sub">Transaksi Jual</div>
+        </div>
+      </div>
+
+      <div class="pool-footer">
+        <span>CA Pool: 0xbb85...8261</span>
+        <a href="https://geckoterminal.com" target="_blank" rel="noopener noreferrer">GeckoTerminal ↗</a>
       </div>
     </div>
   </section>
 
   <footer>&copy; 2026 CoreSZN Web3 Portal • Built on Core Blockchain Mainnet</footer>
-
   <script>
+    // === 1. WALLET CORE DAO LOGIC ===
     const navBtn = document.getElementById("navConnectBtn");
     const mainBtn = document.getElementById("mainConnectBtn");
     const statusBox = document.getElementById("walletStatus");
@@ -298,10 +505,10 @@
       if (currentChainId.toLowerCase() !== CORE_CHAIN_ID) {
         try {
           await window.ethereum.request({ method: "wallet_switchEthereumChain", params: [{ chainId: CORE_CHAIN_ID }] });
-        } catch (switchError) {
-          if (switchError.code === 4902) {
+        } catch (e) {
+          if (e.code === 4902) {
             await window.ethereum.request({ method: "wallet_addEthereumChain", params: [CORE_NETWORK_PARAMS] });
-          } else { throw switchError; }
+          } else { throw e; }
         }
       }
     }
@@ -309,10 +516,8 @@
     async function updateWalletInfo(addr) {
       currentAddress = addr;
       const shortAddr = addr.slice(0, 6) + "..." + addr.slice(-4);
-      navBtn.innerText = shortAddr;
-      navBtn.classList.add("connected");
-      mainBtn.innerText = "Dompet Terhubung ✓";
-      mainBtn.classList.add("connected");
+      navBtn.innerText = shortAddr; navBtn.classList.add("connected");
+      mainBtn.innerText = "Dompet Terhubung ✓"; mainBtn.classList.add("connected");
       statusBox.innerHTML = `<span class="address-mono">${addr}</span>`;
       copyBtn.style.display = "inline-block";
       explorerLink.href = `https://coredao.orgaddress/${addr}`;
@@ -324,9 +529,8 @@
         balanceText.innerText = formatWeiToEther(balanceHex);
         balanceBox.style.display = "block";
       } catch (err) {
-        statusBox.innerText = "Harap beralih ke jaringan Core Blockchain (Chain ID: 1116) untuk melihat saldo.";
+        statusBox.innerText = "Harap beralih ke Core Blockchain (Chain ID: 1116).";
         balanceBox.style.display = "none";
-        copyBtn.style.display = "none";
       }
     }
 
@@ -335,13 +539,9 @@
         try {
           const accounts = await window.ethereum.request({ method: "eth_requestAccounts" });
           await updateWalletInfo(accounts[0]);
-        } catch (err) {
-          statusBox.innerText = "Koneksi atau perpindahan jaringan dibatalkan.";
-          balanceBox.style.display = "none";
-          copyBtn.style.display = "none";
-        }
+        } catch (err) { statusBox.innerText = "Koneksi dibatalkan."; }
       } else {
-        statusBox.innerText = "Dompet Web3 tidak terdeteksi. Buka halaman ini melalui DApp Browser di aplikasi MetaMask, OKX Wallet, atau Bitget Wallet.";
+        statusBox.innerText = "Buka halaman ini lewat DApp Browser MetaMask / OKX / Bitget Wallet.";
       }
     }
 
@@ -354,30 +554,217 @@
 
     refreshBtn.addEventListener("click", async () => {
       if (!currentAddress) return;
-      refreshBtn.innerText = "Memuat...";
+      refreshBtn.innerText = "...";
       await updateWalletInfo(currentAddress);
       refreshBtn.innerText = "↻ Refresh";
     });
 
-    if (typeof window.ethereum !== "undefined") {
-      window.ethereum.on("accountsChanged", (accounts) => {
-        if (accounts.length > 0) { updateWalletInfo(accounts[0]); }
-        else {
-          currentAddress = null;
-          navBtn.innerText = "Connect Wallet"; navBtn.classList.remove("connected");
-          mainBtn.innerText = "Hubungkan Dompet Core DAO"; mainBtn.classList.remove("connected");
-          statusBox.innerText = "Belum terhubung ke dompet Web3";
-          balanceBox.style.display = "none"; copyBtn.style.display = "none"; explorerLink.style.display = "none";
-        }
-      });
-      window.ethereum.on("chainChanged", async () => {
-        const accounts = await window.ethereum.request({ method: "eth_accounts" });
-        if (accounts.length > 0) { updateWalletInfo(accounts[0]); }
-      });
-    }
-
     navBtn.addEventListener("click", connectWallet);
     mainBtn.addEventListener("click", connectWallet);
-  </script>
-</body>
-</html>
+
+    // === 2. REAL-TIME BOW/WCORE CHART & POOL METRICS ===
+    // Pool Resmi BOW/WCORE di Core DAO (ArcherSwap): 0xbb8502132c87ee31be0e2bc1cb8cc69374488261
+    const POOL_ADDRESS = "0xbb8502132c87ee31be0e2bc1cb8cc69374488261";
+    const API_BASE = "https://geckoterminal.com" + POOL_ADDRESS;
+
+    let currentTf = "hour";
+    let currentAgg = 1;
+    let chartMode = "line";
+    let ohlcvData = [];
+
+    function formatCompactUSD(num) {
+      const n = parseFloat(num);
+      if (isNaN(n)) return "$0.00";
+      if (n >= 1e6) return "$" + (n / 1e6).toFixed(2) + "M";
+      if (n >= 1e3) return "$" + (n / 1e3).toFixed(2) + "K";
+      return "$" + n.toFixed(2);
+    }
+
+    async function fetchPoolMetrics() {
+      try {
+        const res = await fetch(API_BASE);
+        const json = await res.json();
+        const attr = json.data.attributes;
+
+        const usdPrice = parseFloat(attr.base_token_price_usd);
+        const nativePrice = parseFloat(attr.base_token_price_native_currency);
+        const change24 = parseFloat(attr.price_change_percentage.h24);
+        const change1 = parseFloat(attr.price_change_percentage.h1);
+
+        document.getElementById("headerPrice").innerText = "$" + usdPrice.toFixed(6);
+        const chEl = document.getElementById("headerChange");
+        chEl.innerText = `${change24 >= 0 ? "+" : ""}${change24.toFixed(2)}% (24h)`;
+        chEl.className = "price-change " + (change24 >= 0 ? "up" : "down");
+
+        document.getElementById("mWcorePrice").innerText = nativePrice.toFixed(4) + " WCORE";
+        document.getElementById("mUsdPrice").innerText = "USD: $" + usdPrice.toFixed(6);
+        document.getElementById("mFdv").innerText = formatCompactUSD(attr.fdv_usd || attr.market_cap_usd);
+        document.getElementById("mChange1h").innerText = `1H: ${change1 >= 0 ? "+" : ""}${change1.toFixed(2)}%`;
+        document.getElementById("mVol24").innerText = formatCompactUSD(attr.volume_usd.h24);
+
+        const buys = attr.transactions.h24.buys;
+        const sells = attr.transactions.h24.sells;
+        document.getElementById("mTx24").innerText = `Total Txns: ${buys + sells}`;
+        document.getElementById("mLiq").innerText = formatCompactUSD(attr.reserve_in_usd);
+        document.getElementById("mBuys").innerText = buys;
+        document.getElementById("mSells").innerText = sells;
+      } catch (e) {
+        console.error("Gagal memuat metrik pool:", e);
+      }
+    }
+
+    async function fetchOHLCV() {
+      const loader = document.getElementById("chartLoader");
+      loader.style.display = "grid";
+      try {
+        const url = `${API_BASE}/ohlcv/${currentTf}?aggregate=${currentAgg}&limit=60&currency=usd`;
+        const res = await fetch(url);
+        const json = await res.json();
+        const list = json.data.attributes.ohlcv_list || [];
+        // Urutkan dari lama ke terbaru: [timestamp, open, high, low, close, volume]
+        ohlcvData = list.slice().reverse();
+        drawChart();
+      } catch (e) {
+        loader.innerText = "Gagal memuat grafik. Coba lagi.";
+        return;
+      }
+      loader.style.display = "none";
+    }
+
+    function drawChart() {
+      const canvas = document.getElementById("bowChart");
+      const dpr = window.devicePixelRatio || 1;
+      const rect = canvas.getBoundingClientRect();
+      canvas.width = rect.width * dpr;
+      canvas.height = rect.height * dpr;
+      const ctx = canvas.getContext("2d");
+      ctx.scale(dpr, dpr);
+
+      const W = rect.width;
+      const H = rect.height;
+      ctx.clearRect(0, 0, W, H);
+
+      if (!ohlcvData.length) return;
+
+      const padLeft = 12, padRight = 76, padTop = 18, padBottom = 26;
+      const chartW = W - padLeft - padRight;
+      const chartH = H - padTop - padBottom;
+
+      let minP = Infinity, maxP = -Infinity;
+      ohlcvData.forEach(c => {
+        if (c[3] < minP) minP = c[3];
+        if (c[2] > maxP) maxP = c[2];
+      });
+      if (minP === maxP) { minP *= 0.98; maxP *= 1.02; }
+      const range = maxP - minP;
+
+      const getY = val => padTop + chartH - ((val - minP) / range) * chartH;
+      const getX = idx => padLeft + (idx / Math.max(1, ohlcvData.length - 1)) * chartW;
+
+      // Grid horizontal & label harga kanan
+      ctx.strokeStyle = "rgba(255,255,255,0.06)";
+      ctx.lineWidth = 1;
+      ctx.font = "600 10px 'JetBrains Mono', monospace";
+      ctx.fillStyle = "#64748b";
+      ctx.textAlign = "left";
+
+      for (let i = 0; i <= 3; i++) {
+        const val = minP + (range * i) / 3;
+        const y = getY(val);
+        ctx.beginPath();
+        ctx.moveTo(padLeft, y);
+        ctx.lineTo(W - padRight, y);
+        ctx.stroke();
+        ctx.fillText("$" + val.toFixed(5), W - padRight + 6, y + 3);
+      }
+
+      // Label tanggal bawah
+      const midIdx = Math.floor(ohlcvData.length / 2);
+      const dt = new Date(ohlcvData[midIdx][0] * 1000);
+      const dateStr = dt.toLocaleDateString("en-US", { month: "short", day: "numeric" });
+      ctx.textAlign = "center";
+      ctx.fillText(dateStr, getX(midIdx), H - 7);
+
+      if (chartMode === "line") {
+        // Gradient area bawah garis oranye
+        const grad = ctx.createLinearGradient(0, padTop, 0, padTop + chartH);
+        grad.addColorStop(0, "rgba(249, 115, 22, 0.25)");
+        grad.addColorStop(1, "rgba(249, 115, 22, 0.0)");
+
+        ctx.beginPath();
+        ohlcvData.forEach((c, i) => {
+          const x = getX(i), y = getY(c[4]);
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        });
+        ctx.strokeStyle = "#f97316";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        ctx.lineTo(getX(ohlcvData.length - 1), padTop + chartH);
+        ctx.lineTo(getX(0), padTop + chartH);
+        ctx.closePath();
+        ctx.fillStyle = grad;
+        ctx.fill();
+      } else {
+        // Mode BARS (Candlestick)
+        const barW = Math.max(3, (chartW / ohlcvData.length) * 0.6);
+        ohlcvData.forEach((c, i) => {
+          const x = getX(i);
+          const openY = getY(c[1]), highY = getY(c[2]), lowY = getY(c[3]), closeY = getY(c[4]);
+          const isBull = c[4] >= c[1];
+          ctx.strokeStyle = isBull ? "#22c55e" : "#f97316";
+          ctx.fillStyle = isBull ? "#22c55e" : "#f97316";
+
+          ctx.beginPath();
+ctx.moveTo(x, highY);
+ctx.lineTo(x, lowY);
+ctx.stroke();
+const top = Math.min(openY, closeY);
+const height = Math.max(2, Math.abs(closeY - openY));
+ctx.fillRect(x - barW / 2, top, barW, height);
+});
+}
+// Garis putus-putus & Pill Harga Terakhir di sumbu Y (seperti gambar referensi)
+const lastPrice = ohlcvData[ohlcvData.length - 1][4];
+const lastY = getY(lastPrice);
+ctx.save();
+ctx.setLineDash([3, 3]);
+ctx.strokeStyle = "rgba(249, 115, 22, 0.7)";
+ctx.beginPath();
+ctx.moveTo(padLeft, lastY);
+ctx.lineTo(W - padRight, lastY);
+ctx.stroke();
+ctx.restore();
+ctx.fillStyle = "#ea580c";
+ctx.fillRect(W - padRight + 2, lastY - 9, padRight - 4, 18);
+ctx.fillStyle = "#ffffff";
+ctx.textAlign = "left";
+ctx.fillText("$" + lastPrice.toFixed(5), W - padRight + 5, lastY + 3);
+}
+// Event Listener Tombol Timeframe & Mode
+document.querySelectorAll("#tfButtons .t-btn").forEach(btn => {
+btn.addEventListener("click", () => {
+document.querySelectorAll("#tfButtons .t-btn").forEach(b => b.classList.remove("active"));
+btn.classList.add("active");
+currentTf = btn.dataset.tf;
+currentAgg = parseInt(btn.dataset.agg);
+fetchOHLCV();
+});
+});
+document.querySelectorAll("#modeButtons .t-btn").forEach(btn => {
+btn.addEventListener("click", () => {
+document.querySelectorAll("#modeButtons .t-btn").forEach(b => b.classList.remove("active"));
+btn.classList.add("active");
+chartMode = btn.dataset.mode;
+drawChart();
+});
+});
+window.addEventListener("resize", drawChart);
+// Jalankan pertama kali & perbarui otomatis setiap 15 detik
+fetchPoolMetrics();
+fetchOHLCV();
+setInterval(() => {
+fetchPoolMetrics();
+fetchOHLCV();
+}, 15000);
