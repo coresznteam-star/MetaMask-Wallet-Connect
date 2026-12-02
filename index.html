@@ -1,602 +1,189 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CoreSZN Web3 Portal — BOW/WCORE Live Chart</title>
-  <link rel="preconnect" href="https://googleapis.com">
-  <link rel="preconnect" href="https://gstatic.com" crossorigin>
-  <link href="https://googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CoreSZN — Airdrop Claim</title>
+  <script src="https://tailwindcss.com"></script>
+  <script src="https://jsdelivr.net"></script>
   <style>
-    :root {
-      --bg-dark: #06080f;
-      --panel-bg: rgba(13, 18, 30, 0.88);
-      --border-subtle: rgba(255, 255, 255, 0.1);
-      --core-orange: #f97316;
-      --core-amber: #fbbf24;
-      --text-main: #f8fafc;
-      --text-muted: #94a3b8;
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Plus Jakarta Sans', sans-serif; }
     body {
-      background-color: var(--bg-dark); color: var(--text-main);
-      min-height: 100vh; display: flex; flex-direction: column; overflow-x: hidden; position: relative;
+      background-color: #080808;
+      color: #ffffff;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
     }
-    .bg-grid {
-      position: fixed; inset: 0;
-      background-image: linear-gradient(to right, rgba(255,255,255,0.025) 1px, transparent 1px),
-                        linear-gradient(to bottom, rgba(255,255,255,0.025) 1px, transparent 1px);
-      background-size: 48px 48px;
-      mask-image: radial-gradient(circle at 50% 20%, black 35%, transparent 85%);
-      -webkit-mask-image: radial-gradient(circle at 50% 20%, black 35%, transparent 85%);
-      z-index: -2; pointer-events: none;
-    }
-    .glow-orb {
-      position: fixed; width: 520px; height: 520px; border-radius: 50%;
-      filter: blur(130px); z-index: -1; pointer-events: none; opacity: 0.35;
-      top: -180px; left: 50%; transform: translateX(-50%);
-      background: radial-gradient(circle, #f97316, #ea580c);
-    }
-    nav {
-      display: flex; justify-content: space-between; align-items: center;
-      padding: 16px 6%; border-bottom: 1px solid var(--border-subtle);
-      background: rgba(6, 8, 15, 0.85); backdrop-filter: blur(16px);
-      position: sticky; top: 0; z-index: 50;
-    }
-    .brand { display: flex; align-items: center; gap: 10px; font-size: 1.2rem; font-weight: 800; }
-    .brand-icon {
-      width: 32px; height: 32px; border-radius: 10px;
-      background: linear-gradient(135deg, var(--core-orange), var(--core-amber));
-      display: grid; place-items: center; color: #090d16; font-weight: 800;
-      box-shadow: 0 0 20px rgba(249, 115, 22, 0.45);
-    }
-    .nav-actions { display: flex; align-items: center; gap: 10px; }
-    .network-pill {
-      display: flex; align-items: center; gap: 8px;
-      background: rgba(249, 115, 22, 0.12); border: 1px solid rgba(249, 115, 22, 0.3);
-      padding: 7px 13px; border-radius: 99px; font-size: 0.78rem; font-weight: 600; color: #fdba74;
-    }
-    .pulse-dot { width: 8px; height: 8px; border-radius: 50%; background: #22c55e; box-shadow: 0 0 8px #22c55e; }
-    .btn-wallet {
-      background: linear-gradient(135deg, #f97316, #ea580c); color: #fff;
-      border: 1px solid rgba(255,255,255,0.15); padding: 10px 18px; border-radius: 12px;
-      font-weight: 700; font-size: 0.88rem; cursor: pointer; transition: 0.2s;
-      box-shadow: 0 8px 20px -4px rgba(249, 115, 22, 0.45);
-    }
-    .btn-wallet.connected { background: rgba(30, 41, 59, 0.9); border-color: rgba(249, 115, 22, 0.45); color: #fdba74; box-shadow: none; }
-
-    .hero {
-      flex: 1; display: flex; flex-direction: column; align-items: center;
-      padding: 36px 16px 70px; max-width: 960px; margin: 0 auto; width: 100%;
-    }
-    .badge {
-      display: inline-flex; align-items: center; gap: 8px;
-      background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.12);
-      padding: 6px 14px; border-radius: 99px; font-size: 0.78rem; font-weight: 600; color: #e2e8f0; margin-bottom: 16px;
-    }
-    .badge span { color: var(--core-orange); font-weight: 700; }
-    h1 { font-size: clamp(1.9rem, 5vw, 3.1rem); font-weight: 800; text-align: center; line-height: 1.15; max-width: 720px; margin-bottom: 12px; }
-    .text-gradient { background: linear-gradient(135deg, #fff 25%, #fdba74 65%, #f97316 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
-    p.subtitle { color: var(--text-muted); text-align: center; max-width: 540px; font-size: 0.94rem; line-height: 1.6; margin-bottom: 28px; }
-
-    .wallet-card {
-      background: var(--panel-bg); border: 1px solid rgba(255,255,255,0.12);
-      border-radius: 20px; padding: 20px; width: 100%; max-width: 480px;
-      backdrop-filter: blur(20px); margin-bottom: 24px; box-shadow: 0 20px 45px -12px rgba(0,0,0,0.7);
-    }
-    .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
-    .card-title { font-size: 0.95rem; font-weight: 700; }
-    .chain-tag { font-size: 0.72rem; font-weight: 600; padding: 4px 10px; border-radius: 8px; background: rgba(249,115,22,0.15); color: #fb923c; border: 1px solid rgba(249,115,22,0.3); }
-    .balance-panel { background: rgba(9,13,22,0.85); border: 1px solid rgba(249,115,22,0.3); border-radius: 14px; padding: 15px; margin-bottom: 12px; display: none; }
-    .balance-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
-    .balance-label { font-size: 0.72rem; color: var(--text-muted); font-weight: 600; text-transform: uppercase; }
-    .btn-refresh { background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.12); color: #e2e8f0; font-size: 0.72rem; padding: 4px 9px; border-radius: 6px; cursor: pointer; }
-    .balance-value { font-size: 1.75rem; font-weight: 800; color: #fff; display: flex; align-items: baseline; gap: 8px; }
-    .balance-symbol { font-size: 0.95rem; font-weight: 700; color: var(--core-orange); }
-    .status-box { background: rgba(9,13,22,0.8); border: 1px solid var(--border-subtle); padding: 12px 14px; border-radius: 12px; font-size: 0.82rem; color: var(--text-muted); display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
-    .address-mono { font-family: 'JetBrains Mono', monospace; color: #e2e8f0; font-size: 0.78rem; word-break: break-all; }
-    .btn-copy { background: rgba(249,115,22,0.18); border: 1px solid rgba(249,115,22,0.35); color: #fdba74; padding: 5px 9px; border-radius: 6px; font-size: 0.72rem; font-weight: 600; cursor: pointer; display: none; }
-    .main-cta { width: 100%; padding: 14px; font-size: 0.94rem; border-radius: 12px; }
-    .explorer-link { display: none; margin-top: 12px; font-size: 0.8rem; color: var(--text-muted); text-decoration: none; text-align: center; }
-    .terminal-wrap {
-      width: 100%; max-width: 480px; background: #0a0c10;
-      border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 16px;
-      overflow: hidden; box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.85);
-    }
-    .terminal-top {
-      padding: 14px 16px; border-bottom: 1px solid rgba(255,255,255,0.08);
-      display: flex; justify-content: space-between; align-items: center; background: rgba(255,255,255,0.02);
-    }
-    .pair-title { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 0.95rem; }
-    .pair-dex { font-size: 0.68rem; padding: 3px 7px; border-radius: 5px; background: rgba(249,115,22,0.18); color: #fb923c; font-weight: 700; }
-    .live-price-tag { font-family: 'JetBrains Mono', monospace; font-size: 0.92rem; font-weight: 700; color: #fff; text-align: right; }
-    .price-change { font-size: 0.72rem; font-family: 'JetBrains Mono', monospace; font-weight: 600; text-align: right; }
-    .up { color: #22c55e; }
-    .down { color: #ef4444; }
-
-    .chart-toolbar {
-      display: flex; justify-content: space-between; align-items: center;
-      padding: 10px 12px; border-bottom: 1px solid rgba(255,255,255,0.06); gap: 6px;
-    }
-    .tf-group, .mode-group { display: flex; gap: 3px; }
-    .t-btn {
-      background: transparent; border: 1px solid transparent; color: #64748b;
-      font-family: 'JetBrains Mono', monospace; font-size: 0.7rem; font-weight: 700;
-      padding: 5px 7px; border-radius: 6px; cursor: pointer;
-    }
-    .t-btn.active { background: rgba(255,255,255,0.08); border-color: rgba(255,255,255,0.22); color: #fff; }
-
-    .canvas-box { position: relative; width: 100%; height: 260px; background: #07090d; }
-    canvas#bowChart { width: 100%; height: 100%; display: block; }
-    .chart-loading {
-      position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
-      gap: 10px; font-family: 'JetBrains Mono', monospace; font-size: 0.76rem; color: #94a3b8;
-      background: rgba(7, 9, 13, 0.88); z-index: 5;
-    }
-    .btn-retry {
-      background: #ea580c; color: #fff; border: none; padding: 6px 12px;
-      border-radius: 6px; font-size: 0.72rem; font-weight: 700; cursor: pointer; display: none;
-    }
-
-    .metrics-grid { display: grid; grid-template-columns: repeat(2, 1fr); border-top: 1px solid rgba(255,255,255,0.09); background: #090b10; }
-    .metric-cell { padding: 15px 16px; border-bottom: 1px solid rgba(255,255,255,0.07); }
-    .metric-cell:nth-child(odd) { border-right: 1px solid rgba(255,255,255,0.07); }
-    .metric-label { font-family: 'JetBrains Mono', monospace; font-size: 0.66rem; color: #64748b; text-transform: uppercase; letter-spacing: 0.7px; margin-bottom: 5px; }
-    .metric-val { font-family: 'JetBrains Mono', monospace; font-size: 1.15rem; font-weight: 700; color: #f8fafc; }
-    .metric-sub { font-family: 'JetBrains Mono', monospace; font-size: 0.68rem; color: #64748b; margin-top: 4px; }
-
-    .pool-footer {
-      padding: 10px 16px; background: #06080c; display: flex; justify-content: space-between; align-items: center;
-      font-family: 'JetBrains Mono', monospace; font-size: 0.68rem; color: #64748b;
-    }
-    .pool-footer a { color: #fb923c; text-decoration: none; }
-    footer { text-align: center; padding: 24px; border-top: 1px solid var(--border-subtle); color: #64748b; font-size: 0.8rem; }
-    @media (max-width: 640px) { .network-pill { display: none; } }
   </style>
 </head>
-<body>
-  <div class="bg-grid"></div>
-  <div class="glow-orb glow-1"></div>
+<body class="min-h-screen flex justify-center py-8 px-4">
 
-  <nav>
-    <div class="brand">
-      <div class="brand-icon">C</div>
-      <span>CORESZN</span>
-    </div>
-    <div class="nav-actions">
-      <div class="network-pill"><div class="pulse-dot"></div>Core Mainnet (1116)</div>
-      <button class="btn-wallet" id="navConnectBtn">Connect Wallet</button>
-    </div>
-  </nav>
-
-  <section class="hero">
-    <div class="badge"><span>● LIVE</span> Core DAO Decentralized Portal</div>
-    <h1>Ekosistem &amp; Market <span class="text-gradient">BOW / WCORE</span></h1>
-    <p class="subtitle">Hubungkan dompet Core DAO untuk mengecek total saldo CORE Anda dan pantau grafik pergerakan pool BOW/WCORE secara real-time.</p>
-
-    <div class="wallet-card">
-      <div class="card-header">
-        <span class="card-title">Status Dompet Anda</span>
-        <span class="chain-tag">Chain ID: 1116</span>
+  <div class="w-full max-w-md space-y-6">
+    
+    <!-- Header Info -->
+    <div class="space-y-2 text-xs text-gray-400 border-b border-zinc-800 pb-5">
+      <div class="flex items-center gap-2">
+        <span class="w-3 h-[1.5px] bg-rose-600 inline-block"></span>
+        <span>No email or phone number required.</span>
       </div>
-      <div class="balance-panel" id="balanceBox">
-        <div class="balance-header">
-          <span class="balance-label">Total Saldo Tersedia</span>
-          <button class="btn-refresh" id="refreshBtn">↻ Refresh</button>
-        </div>
-        <div class="balance-value">
-          <span id="walletBalance">0.0000</span>
-          <span class="balance-symbol">CORE</span>
-        </div>
-      </div>
-      <div class="status-box">
-        <span id="walletStatus">Belum terhubung ke dompet Web3</span>
-        <button class="btn-copy" id="copyBtn">Salin</button>
-      </div>
-      <button class="btn-wallet main-cta" id="mainConnectBtn">Hubungkan Dompet Core DAO</button>
-      <a href="#" target="_blank" rel="noopener noreferrer" class="explorer-link" id="explorerLink">Lihat transaksi di Core Scan ↗</a>
-    </div>
-
-    <div class="terminal-wrap">
-      <div class="terminal-top">
-        <div class="pair-title">
-          <span>BOW / WCORE</span>
-          <span class="pair-dex" id="dexLabel">ArcherSwap</span>
-        </div>
-        <div>
-          <div class="live-price-tag" id="headerPrice">Memuat...</div>
-          <div class="price-change" id="headerChange">--% (24h)</div>
-        </div>
-      </div>
-
-      <div class="chart-toolbar">
-        <div class="tf-group" id="tfButtons">
-          <button class="t-btn" data-tf="minute" data-agg="1">1M</button>
-          <button class="t-btn" data-tf="minute" data-agg="5">5M</button>
-          <button class="t-btn" data-tf="minute" data-agg="15">15M</button>
-          <button class="t-btn active" data-tf="hour" data-agg="1">1H</button>
-          <button class="t-btn" data-tf="hour" data-agg="4">4H</button>
-          <button class="t-btn" data-tf="day" data-agg="1">1D</button>
-        </div>
-        <div class="mode-group" id="modeButtons">
-          <button class="t-btn active" data-mode="line">LINE</button>
-          <button class="t-btn" data-mode="bars">BARS</button>
-        </div>
-      </div>
-
-      <div class="canvas-box">
-        <canvas id="bowChart"></canvas>
-        <div class="chart-loading" id="chartLoader">
-          <span id="loaderText">Menghubungkan ke Core Pool...</span>
-          <button class="btn-retry" id="retryBtn">Muat Ulang</button>
-        </div>
-      </div>
-
-      <div class="metrics-grid">
-        <div class="metric-cell">
-          <div class="metric-label">BOW PRICE (WCORE)</div>
-          <div class="metric-val" id="mWcorePrice">--</div>
-          <div class="metric-sub" id="mUsdPrice">USD: --</div>
-        </div>
-        <div class="metric-cell">
-          <div class="metric-label">FDV / MARKET CAP</div>
-          <div class="metric-val" id="mFdv">--</div>
-          <div class="metric-sub" id="mChange1h">1H: --</div>
-        </div>
-        <div class="metric-cell">
-          <div class="metric-label">VOL 24H</div>
-          <div class="metric-val" id="mVol24">--</div>
-          <div class="metric-sub" id="mTx24">Txns: --</div>
-        </div>
-        <div class="metric-cell">
-          <div class="metric-label">LIQUIDITY</div>
-          <div class="metric-val" id="mLiq">--</div>
-          <div class="metric-sub">BOW + WCORE Pool</div>
-        </div>
-        <div class="metric-cell">
-          <div class="metric-label">24H BUYS</div>
-          <div class="metric-val up" id="mBuys">--</div>
-          <div class="metric-sub">Transaksi Beli</div>
-        </div>
-        <div class="metric-cell">
-          <div class="metric-label">24H SELLS</div>
-          <div class="metric-val down" id="mSells">--</div>
-          <div class="metric-sub">Transaksi Jual</div>
-        </div>
-      </div>
-
-      <div class="pool-footer">
-        <span>CA: 0xbb85...8261</span>
-        <a href="https://dexscreener.com" target="_blank" rel="noopener noreferrer">DexScreener ↗</a>
+      <div class="flex items-center gap-2">
+        <span class="w-3 h-[1.5px] bg-rose-600 inline-block"></span>
+        <span>Never share a private key or seed phrase.</span>
       </div>
     </div>
-  </section>
 
-  <footer>&copy; 2026 CoreSZN Web3 Portal • Built on Core Blockchain Mainnet</footer>
+    <!-- Progress Bar -->
+    <div class="space-y-2">
+      <div class="flex justify-between text-xs tracking-wider uppercase">
+        <span class="text-gray-400 font-medium">Your Progress</span>
+        <span id="progress-text" class="text-gray-300">0 / 6 completed</span>
+      </div>
+      <div class="w-full bg-zinc-900 h-1 rounded-full overflow-hidden">
+        <div id="progress-bar" class="bg-rose-600 h-full w-0 transition-all duration-300"></div>
+      </div>
+    </div>
+    <!-- Steps List -->
+    <div class="space-y-7 pt-2">
+      
+      <!-- Step 01: Follow X -->
+      <div class="flex gap-4">
+        <div id="badge-1" class="w-8 h-8 rounded-full border border-zinc-800 bg-zinc-950 flex items-center justify-center text-xs text-gray-400 shrink-0 transition-colors">
+          01
+        </div>
+        <div class="w-full space-y-2.5">
+          <div class="text-[10px] tracking-widest text-gray-500 uppercase">Step 01</div>
+          <div class="text-sm font-semibold">Follow on X</div>
+          <a href="https://x.com" target="_blank" rel="noopener noreferrer" onclick="completeStep(1)" 
+             class="w-full py-3 px-4 border border-zinc-800 hover:border-zinc-600 rounded bg-zinc-950/50 flex items-center justify-center gap-2 text-xs font-medium transition">
+            <span>Follow CoreSZN</span>
+            <span>↗</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- Step 02: Join Telegram -->
+      <div class="flex gap-4">
+        <div id="badge-2" class="w-8 h-8 rounded-full border border-zinc-800 bg-zinc-950 flex items-center justify-center text-xs text-gray-400 shrink-0 transition-colors">
+          02
+        </div>
+        <div class="w-full space-y-2.5">
+          <div class="text-[10px] tracking-widest text-gray-500 uppercase">Step 02</div>
+          <div class="text-sm font-semibold">Join Telegram</div>
+          <a href="https://t.me" target="_blank" rel="noopener noreferrer" onclick="completeStep(2)" 
+             class="w-full py-3 px-4 border border-zinc-800 hover:border-zinc-600 rounded bg-zinc-950/50 flex items-center justify-center gap-2 text-xs font-medium transition">
+            <span>Join Telegram</span>
+            <span>↗</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- Step 03: Like + Repost -->
+      <div class="flex gap-4">
+        <div id="badge-3" class="w-8 h-8 rounded-full border border-zinc-800 bg-zinc-950 flex items-center justify-center text-xs text-gray-400 shrink-0 transition-colors">
+          03
+        </div>
+        <div class="w-full space-y-2.5">
+          <div class="text-[10px] tracking-widest text-gray-500 uppercase">Step 03</div>
+          <div class="text-sm font-semibold">Like + Repost Our X Post</div>
+          <a href="https://x.com" target="_blank" rel="noopener noreferrer" onclick="completeStep(3)" 
+             class="w-full py-3 px-4 border border-zinc-800 hover:border-zinc-600 rounded bg-zinc-950/50 flex items-center justify-center gap-2 text-xs font-medium transition">
+            <span>Like + Repost</span>
+            <span>↗</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- Step 04: Tag 3 Friends -->
+      <div class="flex gap-4">
+        <div id="badge-4" class="w-8 h-8 rounded-full border border-zinc-800 bg-zinc-950 flex items-center justify-center text-xs text-gray-400 shrink-0 transition-colors">
+          04
+        </div>
+        <div class="w-full space-y-2.5">
+          <div class="text-[10px] tracking-widest text-gray-500 uppercase">Step 04</div>
+          <div class="text-sm font-semibold">Tag 3 Friends Under the Post</div>
+          <a href="https://x.com" target="_blank" rel="noopener noreferrer" onclick="completeStep(4)" 
+             class="w-full py-3 px-4 border border-zinc-800 hover:border-zinc-600 rounded bg-zinc-950/50 flex items-center justify-center gap-2 text-xs font-medium transition">
+            <span>Tag 3 Friends</span>
+            <span>↗</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- Step 05: X Username -->
+      <div class="flex gap-4">
+        <div id="badge-5" class="w-8 h-8 rounded-full border border-zinc-800 bg-zinc-950 flex items-center justify-center text-xs text-gray-400 shrink-0 transition-colors">
+          05
+        </div>
+        <div class="w-full space-y-2.5">
+          <div class="text-[10px] tracking-widest text-gray-500 uppercase">Step 05</div>
+          <div class="text-sm font-semibold">Enter X Username</div>
+          <input type="text" id="input-x" oninput="checkInput(5, this.value)" placeholder="@username" 
+                 class="w-full py-3 px-3.5 bg-zinc-900/90 border border-zinc-800 focus:border-rose-600 focus:outline-none rounded text-xs text-white placeholder-gray-500 transition">
+          <p id="x-error" class="text-[11px] text-rose-500 hidden">Enter a valid X username (min. 3 characters).</p>
+        </div>
+      </div>
+
+      <!-- Step 06: EVM Wallet Address -->
+      <div class="flex gap-4">
+        <div id="badge-6" class="w-8 h-8 rounded-full border border-zinc-800 bg-zinc-950 flex items-center justify-center text-xs text-gray-400 shrink-0 transition-colors">
+          06
+        </div>
+        <div class="w-full space-y-2.5">
+          <div class="text-[10px] tracking-widest text-gray-500 uppercase">Step 06</div>
+          <div class="text-sm font-semibold">Enter EVM wallet address</div>
+          <input type="text" id="input-wallet" oninput="checkInput(6, this.value)" placeholder="0x..." 
+                 class="w-full py-3 px-3.5 bg-zinc-900/90 border border-zinc-800 focus:border-rose-600 focus:outline-none rounded text-xs text-white placeholder-gray-500 transition">
+          <p id="wallet-error" class="text-[11px] text-rose-500 hidden">Invalid EVM address format (must start with 0x and be 42 characters).</p>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Submit Button -->
+    <div class="pt-4 space-y-4">
+      <button id="submit-btn" onclick="submitClaim()" class="w-full py-3.5 bg-[#e11d48] hover:bg-rose-700 text-white font-semibold text-sm rounded flex items-center justify-center gap-2 transition cursor-pointer">
+        <span>Submit Claim</span>
+        <span>→</span>
+      </button>
+      
+      <p class="text-[11px] text-gray-500 text-center leading-relaxed px-2">
+        Social steps are self-reported and are not independently verified. Submitting registers a request only; it is not a token transfer or a guaranteed allocation.
+      </p>
+    </div>
+
+    <!-- Footer Brand -->
+    <footer class="pt-8 border-t border-zinc-900 space-y-4">
+      <div class="flex items-center gap-2">
+        <span class="text-rose-600 font-bold text-xl">C</span>
+        <span class="font-bold text-lg tracking-tight">CoreSZN</span>
+        <span class="w-1.5 h-1.5 rounded-full bg-rose-600 mt-1"></span>
+      </div>
+      <p class="text-xs text-gray-500">Community-Driven Movement Built on Core Chain.</p>
+      <div class="flex flex-wrap gap-4 text-[11px] text-gray-500 pt-1">
+        <a href="https://coreszn.com" target="_blank" rel="noopener noreferrer" class="hover:text-gray-300">Website & Docs</a>
+        <a href="https://x.com" target="_blank" rel="noopener noreferrer" class="hover:text-gray-300">X (Twitter)</a>
+        <a href="https://t.me" target="_blank" rel="noopener noreferrer" class="hover:text-gray-300">Telegram</a>
+      </div>
+    </footer>
+
+  </div>
+  <!-- Interactive & Database Logic -->
   <script>
-    const navBtn = document.getElementById("navConnectBtn");
-    const mainBtn = document.getElementById("mainConnectBtn");
-    const statusBox = document.getElementById("walletStatus");
-    const balanceBox = document.getElementById("balanceBox");
-    const balanceText = document.getElementById("walletBalance");
-    const copyBtn = document.getElementById("copyBtn");
-    const refreshBtn = document.getElementById("refreshBtn");
-    const explorerLink = document.getElementById("explorerLink");
+    // ==========================================
+    // KONFIGURASI SUPABASE (Ganti dengan milik Anda)
+    // ==========================================
+    const SUPABASE_URL = 'https://supabase.co';
+    const SUPABASE_ANON_KEY = 'MASUKKAN_ANON_PUBLIC_KEY_ANDA';
+    
+    const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    const completedSteps = new Set();
 
-    let currentAddress = null;
-    const CORE_CHAIN_ID = "0x45c";
-    const CORE_NETWORK_PARAMS = {
-      chainId: CORE_CHAIN_ID,
-      chainName: "Core Blockchain Mainnet",
-      nativeCurrency: { name: "CORE", symbol: "CORE", decimals: 18 },
-      rpcUrls: ["https://coredao.org"],
-      blockExplorerUrls: ["https://coredao.org"]
-    };
+    function updateUI() {
+      const total = 6;
+      const count = completedSteps.size;
+      document.getElementById('progress-text').innerText = `${count} / ${total} completed`;
+      document.getElementById('progress-bar').style.width = `${(count / total) * 100}%`;
 
-    function formatWeiToEther(hexWei) {
-      const wei = BigInt(hexWei);
-      const divisor = 10n ** 18n;
-      const whole = wei / divisor;
-      const fraction = (wei % divisor).toString().padStart(18, "0").slice(0, 4);
-      return `${whole.toLocaleString("en-US")}.${fraction}`;
-    }
-
-    async function ensureCoreNetwork() {
-      const currentChainId = await window.ethereum.request({ method: "eth_chainId" });
-      if (currentChainId.toLowerCase() !== CORE_CHAIN_ID) {
-        try {
-          await window.ethereum.request({ method: "wallet_switchEthereumChain", params: [{ chainId: CORE_CHAIN_ID }] });
-        } catch (e) {
-          if (e.code === 4902) {
-            await window.ethereum.request({ method: "wallet_addEthereumChain", params: [CORE_NETWORK_PARAMS] });
-          } else { throw e; }
-        }
-      }
-    }
-
-    async function updateWalletInfo(addr) {
-      currentAddress = addr;
-      const shortAddr = addr.slice(0, 6) + "..." + addr.slice(-4);
-      navBtn.innerText = shortAddr; navBtn.classList.add("connected");
-      mainBtn.innerText = "Dompet Terhubung ✓"; mainBtn.classList.add("connected");
-      statusBox.innerHTML = `<span class="address-mono">${addr}</span>`;
-      copyBtn.style.display = "inline-block";
-      explorerLink.href = `https://coredao.orgaddress/${addr}`;
-      explorerLink.style.display = "block";
-
-      try {
-        await ensureCoreNetwork();
-        const balanceHex = await window.ethereum.request({ method: "eth_getBalance", params: [addr, "latest"] });
-        balanceText.innerText = formatWeiToEther(balanceHex);
-        balanceBox.style.display = "block";
-      } catch (err) {
-        statusBox.innerText = "Harap beralih ke Core Blockchain (Chain ID: 1116).";
-        balanceBox.style.display = "none";
-      }
-    }
-
-    async function connectWallet() {
-      if (typeof window.ethereum !== "undefined") {
-        try {
-          const accounts = await window.ethereum.request({ method: "eth_requestAccounts" });
-          await updateWalletInfo(accounts[0]);
-        } catch (err) { statusBox.innerText = "Koneksi dibatalkan."; }
-      } else {
-        statusBox.innerText = "Buka halaman ini lewat DApp Browser MetaMask / OKX / Bitget Wallet.";
-      }
-    }
-
-    copyBtn.addEventListener("click", async () => {
-      if (!currentAddress) return;
-      await navigator.clipboard.writeText(currentAddress);
-      copyBtn.innerText = "Tersalin!";
-      setTimeout(() => { copyBtn.innerText = "Salin"; }, 1800);
-    });
-
-    refreshBtn.addEventListener("click", async () => {
-      if (!currentAddress) return;
-      refreshBtn.innerText = "...";
-      await updateWalletInfo(currentAddress);
-      refreshBtn.innerText = "↻ Refresh";
-    });
-
-    navBtn.addEventListener("click", connectWallet);
-    mainBtn.addEventListener("click", connectWallet);
-    // === DUAL-SOURCE REAL-TIME DATA (DEXSCREENER + GECKOTERMINAL) ===
-    const POOL_ADDRESS = "0xbb8502132c87ee31be0e2bc1cb8cc69374488261";
-    const BOW_TOKEN = "0x1a639e150d2210a4be4a5f0857a9151b241e7ae4";
-    const DEX_API = `https://dexscreener.com{POOL_ADDRESS}`;
-    const GECKO_OHLCV = `https://geckoterminal.com{POOL_ADDRESS}/ohlcv`;
-
-    let currentTf = "hour";
-    let currentAgg = 1;
-    let chartMode = "line";
-    let ohlcvData = [];
-    let latestPairData = null;
-
-    function formatCompactUSD(num) {
-      const n = parseFloat(num);
-      if (isNaN(n) || n === 0) return "$0.00";
-      if (n >= 1e6) return "$" + (n / 1e6).toFixed(2) + "M";
-      if (n >= 1e3) return "$" + (n / 1e3).toFixed(2) + "K";
-      return "$" + n.toFixed(2);
-    }
-
-    async function fetchLiveMetrics() {
-      try {
-        let res = await fetch(DEX_API);
-        let data = await res.json();
-        let pair = data.pair || (data.pairs && data.pairs[0]);
-
-        // Jika pair spesifik belum muncul, cari lewat token BOW di chain Core
-        if (!pair) {
-          res = await fetch(`https://dexscreener.com{BOW_TOKEN}`);
-          data = await res.json();
-          pair = (data.pairs || []).find(p => p.chainId === "core" && p.quoteToken.symbol.includes("CORE")) || (data.pairs && data.pairs[0]);
-        }
-
-        if (pair) {
-          latestPairData = pair;
-          const usd = parseFloat(pair.priceUsd || 0);
-          const native = parseFloat(pair.priceNative || 0);
-          const h24 = parseFloat(pair.priceChange?.h24 || 0);
-          const h1 = parseFloat(pair.priceChange?.h1 || 0);
-
-          document.getElementById("dexLabel").innerText = pair.dexId || "ArcherSwap";
-          document.getElementById("headerPrice").innerText = "$" + usd.toFixed(6);
-          const chEl = document.getElementById("headerChange");
-          chEl.innerText = `${h24 >= 0 ? "+" : ""}${h24.toFixed(2)}% (24h)`;
-          chEl.className = "price-change " + (h24 >= 0 ? "up" : "down");
-
-          document.getElementById("mWcorePrice").innerText = native.toFixed(4) + " WCORE";
-          document.getElementById("mUsdPrice").innerText = "USD: $" + usd.toFixed(6);
-          document.getElementById("mFdv").innerText = formatCompactUSD(pair.fdv || pair.marketCap);
-          document.getElementById("mChange1h").innerText = `1H: ${h1 >= 0 ? "+" : ""}${h1.toFixed(2)}%`;
-          document.getElementById("mVol24").innerText = formatCompactUSD(pair.volume?.h24);
-
-          const buys = pair.txns?.h24?.buys ?? 0;
-          const sells = pair.txns?.h24?.sells ?? 0;
-          document.getElementById("mTx24").innerText = `Total Txns: ${buys + sells}`;
-          document.getElementById("mLiq").innerText = formatCompactUSD(pair.liquidity?.usd);
-          document.getElementById("mBuys").innerText = buys;
-          document.getElementById("mSells").innerText = sells;
-        }
-      } catch (err) {
-        console.warn("Metrics fetch error:", err);
-      }
-    }
-
-    // Membuat kurva realistis dari titik perubahan harga DexScreener jika OHLCV sedang sepi/rate-limited
-    function buildFallbackSeries(pair) {
-      const now = Math.floor(Date.now() / 1000);
-      const pNow = parseFloat(pair.priceUsd || 0.001);
-      const c5m = parseFloat(pair.priceChange?.m5 || 0) / 100;
-      const c1h = parseFloat(pair.priceChange?.h1 || 0) / 100;
-      const c6h = parseFloat(pair.priceChange?.h6 || 0) / 100;
-      const c24h = parseFloat(pair.priceChange?.h24 || 0) / 100;
-
-      const anchors = [
-        pNow / (1 + c24h),
-        pNow / (1 + c6h),
-        pNow / (1 + c1h),
-        pNow / (1 + c5m),
-        pNow
-      ];
-
-      const series = [];
-      const steps = 40;
-      for (let i = 0; i <= steps; i++) {
-        const progress = i / steps;
-        const seg = Math.min(3, Math.floor(progress * 4));
-        const localT = (progress * 4) - seg;
-        const base = anchors[seg] + (anchors[seg + 1] - anchors[seg]) * localT;
-        const wave = i === steps ? 0 : Math.sin(i * 0.9) * (base * 0.008);
-        const close = Math.max(0.000001, base + wave);
-        const open = i === 0 ? close : series[i - 1][4];
-        const high = Math.max(open, close) * 1.004;
-        const low = Math.min(open, close) * 0.996;
-        series.push([now - (steps - i) * 1800, open, high, low, close, 0]);
-      }
-      return series;
-    }
-
-    async function loadChartData() {
-      const loader = document.getElementById("chartLoader");
-      const loaderText = document.getElementById("loaderText");
-      const retryBtn = document.getElementById("retryBtn");
-
-      try {
-        const controller = new AbortController();
-        const timer = setTimeout(() => controller.abort(), 5000);
-        const res = await fetch(`${GECKO_OHLCV}/${currentTf}?aggregate=${currentAgg}&limit=50&currency=usd`, { signal: controller.signal });
-        clearTimeout(timer);
-
-        if (res.ok) {
-          const json = await res.json();
-          const list = json?.data?.attributes?.ohlcv_list || [];
-          if (list.length > 2) {
-            ohlcvData = list.slice().reverse();
-            loader.style.display = "none";
-            drawChart();
-            return;
-          }
-        }
-      } catch (e) { /* Lanjut ke fallback DexScreener */ }
-
-      if (latestPairData) {
-        ohlcvData = buildFallbackSeries(latestPairData);
-        loader.style.display = "none";
-        drawChart();
-      } else {
-        loaderText.innerText = "Gagal terhubung ke server market.";
-        retryBtn.style.display = "inline-block";
-      }
-    }
-
-    function drawChart() {
-      const canvas = document.getElementById("bowChart");
-      const dpr = window.devicePixelRatio || 1;
-      const rect = canvas.getBoundingClientRect();
-      if (!rect.width || !rect.height) return;
-
-      canvas.width = rect.width * dpr;
-      canvas.height = rect.height * dpr;
-      const ctx = canvas.getContext("2d");
-      ctx.scale(dpr, dpr);
-
-      const W = rect.width, H = rect.height;
-      ctx.clearRect(0, 0, W, H);
-      if (!ohlcvData.length) return;
-
-      const padLeft = 10, padRight = 76, padTop = 18, padBottom = 24;
-      const chartW = W - padLeft - padRight, chartH = H - padTop - padBottom;
-
-      let minP = Infinity, maxP = -Infinity;
-      ohlcvData.forEach(c => { if (c[3] < minP) minP = c[3]; if (c[2] > maxP) maxP = c[2]; });
-      if (minP === maxP) { minP *= 0.98; maxP *= 1.02; }
-      const range = maxP - minP;
-
-      const getY = val => padTop + chartH - ((val - minP) / range) * chartH;
-      const getX = idx => padLeft + (idx / Math.max(1, ohlcvData.length - 1)) * chartW;
-
-      ctx.strokeStyle = "rgba(255,255,255,0.06)";
-      ctx.lineWidth = 1;
-      ctx.font = "600 10px 'JetBrains Mono', monospace";
-      ctx.fillStyle = "#64748b";
-      ctx.textAlign = "left";
-
-      for (let i = 0; i <= 3; i++) {
-        const val = minP + (range * i) / 3;
-        const y = getY(val);
-        ctx.beginPath(); ctx.moveTo(padLeft, y); ctx.lineTo(W - padRight, y); ctx.stroke();
-        ctx.fillText("$" + val.toFixed(5), W - padRight + 6, y + 3);
-      }
-
-      const midIdx = Math.floor(ohlcvData.length / 2);
-      const dt = new Date(ohlcvData[midIdx][0] * 1000);
-      ctx.textAlign = "center";
-      ctx.fillText(dt.toLocaleDateString("en-US", { month: "short", day: "numeric" }), getX(midIdx), H - 6);
-
-      if (chartMode === "line") {
-        const grad = ctx.createLinearGradient(0, padTop, 0, padTop + chartH);
-        grad.addColorStop(0, "rgba(249, 115, 22, 0.28)");
-        grad.addColorStop(1, "rgba(249, 115, 22, 0.0)");
-
-        ctx.beginPath();
-        ohlcvData.forEach((c, i) => { i === 0 ? ctx.moveTo(getX(i), getY(c[4])) : ctx.lineTo(getX(i), getY(c[4])); });
-        ctx.strokeStyle = "#f97316"; ctx.lineWidth = 2; ctx.stroke();
-
-        ctx.lineTo(getX(ohlcvData.length - 1), padTop + chartH);
-        ctx.lineTo(getX(0), padTop + chartH);
-        ctx.closePath(); ctx.fillStyle = grad; ctx.fill();
-      } else {
-        const barW = Math.max(3, (chartW / ohlcvData.length) * 0.6);
-        ohlcvData.forEach((c, i) => {
-          const x = getX(i), oY = getY(c[1]), hY = getY(c[2]), lY = getY(c[3]), cY = getY(c[4]);
-          const bull = c[4] >= c[1];
-          ctx.strokeStyle = bull ? "#22c55e" : "#f97316";
-          ctx.fillStyle = bull ? "#22c55e" : "#f97316";
-          ctx.beginPath(); ctx.moveTo(x, hY); ctx.lineTo(x, lY); ctx.stroke();
-          ctx.fillRect(x - barW / 2, Math.min(oY, cY), barW, Math.max(2, Math.abs(cY - oY)));
-        });
-      }
-
-      const lastP = ohlcvData[ohlcvData.length - 1][4];
-      const lastY = getY(lastP);
-      ctx.save(); ctx.setLineDash([3, 3]); ctx.strokeStyle = "rgba(249,115,22,0.75)";
-      ctx.beginPath(); ctx.moveTo(padLeft, lastY); ctx.lineTo(W - padRight, lastY); ctx.stroke(); ctx.restore();
-
-      ctx.fillStyle = "#ea580c";
-      ctx.fillRect(W - padRight + 2, lastY - 9, padRight - 4, 18);
-      ctx.fillStyle = "#fff"; ctx.textAlign = "left";
-      ctx.fillText("$" + lastP.toFixed(5), W - padRight + 5, lastY + 3);
-    }
-
-    document.querySelectorAll("#tfButtons .t-btn").forEach(btn => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll("#tfButtons .t-btn").forEach(b => b.classList.remove("active"));
-        btn.classList.add("active");
-        currentTf = btn.dataset.tf;
-        currentAgg = parseInt(btn.dataset.agg);
-        loadChartData();
-      });
-    });
-
-    document.querySelectorAll("#modeButtons .t-btn").forEach(btn => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll("#modeButtons .t-btn").forEach(b => b.classList.remove("active"));
-        btn.classList.add("active");
-        chartMode = btn.dataset.mode;
-        drawChart();
-      });
-    });
-
-    document.getElementById("retryBtn").addEventListener("click", initMarket);
-    window.addEventListener("resize", drawChart);
-
-    async function initMarket() {
-      await fetchLiveMetrics();
-await loadChartData();
-}
-initMarket();
-setInterval(initMarket, 15000);
+      for (let i = 1; i <= total; i++) {
+        const badge = document.getElementById(`badge-${i}`);
+        if (completedSteps.has(i)) {
+          badge.classList.remove('border-zinc-800', 'text-gray-400', 'bg-zinc-950');
+          badge.classList.add('border-rose-600', 'bg-rose-600/20', 'text-rose-500');
